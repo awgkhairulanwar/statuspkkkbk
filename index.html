@@ -119,6 +119,8 @@ textarea.ctl{min-height:84px;resize:vertical}
 .search .btn{position:absolute;right:6px;top:6px;bottom:6px}
 .results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;border-radius:var(--r-card);overflow:hidden;max-height:380px;overflow-y:auto;display:none}
 .results.show{display:block}
+.hero{z-index:15}
+.results.glass{background:rgba(22,11,42,.97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 24px 60px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.15)}
 .res{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--separator)}
 .res:last-child{border-bottom:0}
 .res:hover,.res.act{background:rgba(255,255,255,.08)}
@@ -485,7 +487,7 @@ function viewUtama(){
   const recent=[...DB.updates].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,7);
   const sal=[...DB.salur].sort((a,b)=>a.tarikh<b.tarikh?1:-1).slice(0,6);
   return `${demoBanner()}
-  <section class="glass card fade" style="border-radius:var(--r-hero);padding:clamp(24px,5vw,48px)">
+  <section class="glass card fade hero" style="border-radius:var(--r-hero);padding:clamp(24px,5vw,48px)">
     <span class="tab-tl"></span><span class="tab-br"></span>
     <div class="eyebrow">JPN Sarawak · Sektor Infrastruktur dan Perolehan</div>
     <h1 class="t1" style="margin-top:12px"><span class="metal-silver">Status Peruntukan</span><br><span class="metal-gold">KBK &amp; PKK</span></h1>
