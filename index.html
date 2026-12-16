@@ -173,7 +173,7 @@ textarea.ctl{min-height:84px;resize:vertical}
 .search input::placeholder{color:var(--text-3)}
 .search .ico{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--gold)}
 .search .btn{position:absolute;right:6px;top:6px;bottom:6px}
-.results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;border-radius:var(--r-card);overflow:hidden;max-height:380px;overflow-y:auto;display:none}
+.results{isolation:isolate;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;border-radius:var(--r-card);overflow:hidden;max-height:380px;overflow-y:auto;display:none}
 .results.show{display:block}
 /* ===== MOTION & DETAIL ===== */
 .progress{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--grad-gold);z-index:40;pointer-events:none}
@@ -279,6 +279,22 @@ tr.link:hover .grade{transform:scale(1.12)}
 .brandsvg.catch{animation:catchb .6s var(--spring)}
 @keyframes launch{0%{transform:none}35%{transform:scale(.86) rotate(4deg)}100%{transform:none}}
 @keyframes catchb{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-3deg)}70%{transform:scale(.98)}100%{transform:none}}
+/* pengumuman */
+.penicon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--grad-gold);color:var(--gold-ink);box-shadow:var(--shadow-gold)}
+.penlist{display:grid;gap:10px}
+.pen{display:flex;gap:16px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:rgb(var(--ink) / .035);border:1px solid var(--separator);transition:transform .35s var(--spring),border-color .3s}
+.pen:hover{transform:translateX(3px);border-color:rgb(var(--ink) / .16)}
+.pen-hot{background:rgb(var(--crit) / .06);border-color:rgb(var(--crit) / .28)}
+.pen-side{flex:none;width:46px;text-align:center;padding:6px 0;border-radius:12px;background:var(--bg-2);border:1px solid var(--separator)}
+.pen-d{font-size:20px;font-weight:800;line-height:1;color:var(--text-1)}
+.pen-m{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-light);margin-top:3px}
+.pen-body{flex:1;min-width:0}
+.pen-t{font-size:16px;font-weight:700;letter-spacing:-.015em;margin:0}
+.pen-c{margin:6px 0 0;font-size:14.5px;color:var(--text-2);overflow-wrap:anywhere}
+.pen-meta{margin-top:6px;font-size:12.5px;color:var(--text-3)}
+.pen-hide{flex:none}
+@media (max-width:640px){.pen{flex-wrap:wrap}.pen-hide{margin-left:62px}}
+
 /* kenyalang (hornbill) */
 :root{--hb-body:#0B2A5B;--hb-band:#FFFFFF;--hb-op:.13}
 :root[data-mode=dark]{--hb-body:#A9C3FF;--hb-band:#07142B;--hb-op:.20}
@@ -304,7 +320,8 @@ tr.link:hover .grade{transform:scale(1.12)}
 @media (max-width:640px){.hb2{display:none}.hb1{top:2%;width:120px}}
 @media (prefers-reduced-motion:reduce){.hbfly{left:62%}.hb2{display:none}}
 
-.hero .search,.hero .row{position:relative;z-index:2}
+.hero .row{position:relative;z-index:2}
+.hero>.search{position:relative;z-index:6!important}
 @media (max-width:960px){}
 @media (max-width:640px){.dots,.arcs{display:none}.cdwrap{flex-wrap:wrap;gap:10px}.countdown .big{font-size:36px}.search input{padding-right:96px;font-size:16px}}
 .feed .it{transition:transform .35s var(--spring),background .3s;border-radius:12px}
@@ -317,7 +334,7 @@ tr.link:hover .grade{transform:scale(1.12)}
 @media (hover:none){.lift:hover{transform:none}.feed .it:hover{transform:none}}
 
 .hero{z-index:15}
-.results.glass{background:rgb(var(--surf) / .97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 24px 60px -10px rgb(var(--sh) / .8),inset 0 1px 0 rgb(var(--ink) / .15)}
+.results.glass{background:var(--bg-2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 24px 60px -10px rgb(var(--sh) / .8),inset 0 1px 0 rgb(var(--ink) / .15)}
 .res{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--separator)}
 .res:last-child{border-bottom:0}
 .res:hover,.res.act{background:rgb(var(--ink) / .08)}
@@ -582,6 +599,21 @@ function genDemo(){
   return {updates,salur};
 }
 
+function demoPengumuman(){return [
+  {id:'P1',tarikh:'2027-04-08',tajuk:'Tarikh akhir kemaskini April: 28 April 2027',kandungan:'Semua PTJ dimohon mengemaskini status tanggungan dan perbelanjaan peruntukan KBK dan PKK bulan April sebelum 28 April 2027, jam 11:59 malam.',keutamaan:'Penting',tamat:'2027-04-28'},
+  {id:'P2',tarikh:'2027-04-02',tajuk:'Penyaluran peruntukan PKK April telah dibuat',kandungan:'Peruntukan PKK bagi bulan April telah disalurkan kepada PTJ yang berkenaan. Semak tarikh dan amaun penyaluran di halaman PTJ masing-masing.',keutamaan:'Biasa',tamat:''},
+  {id:'P3',tarikh:'2027-03-20',tajuk:'Taklimat penggunaan SiPANTAU',kandungan:'Taklimat ringkas penggunaan sistem akan diadakan secara dalam talian. Pautan akan dimaklumkan melalui kumpulan WhatsApp PTJ.',keutamaan:'Biasa',tamat:''}
+]}
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
+function penHTML(p,admin){return `<article class="pen ${p.keutamaan==='Penting'?'pen-hot':''}">
+  <div class="pen-side"><div class="pen-d num">${(p.tarikh||'').slice(8,10)||'–'}</div><div class="pen-m">${p.tarikh?BLS[+p.tarikh.slice(5,7)-1]:''}</div></div>
+  <div class="pen-body"><div class="row" style="gap:8px">${p.keutamaan==='Penting'?'<span class="pill p-tiada" style="padding-left:8px">Penting</span>':''}<h3 class="pen-t">${esc(p.tajuk)}</h3></div>
+  ${p.kandungan?`<p class="pen-c">${linkify(p.kandungan)}</p>`:''}
+  <div class="pen-meta">${fD(p.tarikh)}${p.tamat?` · Papar hingga ${fD(p.tamat)}`:''}</div></div>
+  ${admin?`<button class="btn btn-glass btn-sm pen-hide" data-id="${esc(p.id)}">Sembunyikan</button>`:''}
+</article>`}
+function activePen(){const t=toISOday(now());return (DB.pengumuman||[]).filter(p=>!p.tamat||p.tamat>=t)}
+
 /* ============ ATURAN TARIKH AKHIR & STATUS ============ */
 function deadlineFor(kod,jenis,bulan,salurList){
   const [y,m]=ymParts(bulan);
@@ -639,11 +671,12 @@ const api = {
     if(DEMO){
       const saved=store.get('igf_demo_v1',null);
       DB = saved || genDemo();
+      if(!DB.pengumuman) DB.pengumuman=demoPengumuman();
       return;
     }
     const r=await fetch(CONFIG.API_URL+'?action=all&tahun='+CONFIG.TAHUN,{cache:'no-store'}); if(!r.ok) throw new Error('Pelayan tidak menjawab ('+r.status+')');
     const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan');
-    DB={updates:j.updates||[],salur:j.salur||[]};
+    DB={updates:j.updates||[],salur:j.salur||[],pengumuman:j.pengumuman||[]};
     if(j.ptj&&j.ptj.length){PTJ=j.ptj;ptjBy=Object.fromEntries(PTJ.map(p=>[p.kod,p]))}
     if(j.settings){['TAHUN','HARI_AKHIR','HARI_LANJUT'].forEach(k=>{if(j.settings[k])CONFIG[k]=Number(j.settings[k])})}
     LOADED_AT=new Date();
@@ -656,7 +689,15 @@ const api = {
     if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); list.forEach((s,i)=>{s.id='S'+Date.now()+i;DB.salur.push(s)}); store.set('igf_demo_v1',DB); return list; }
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'salur',key,list})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.salur.push(...j.list); return j.list;
   },
-  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); },
+  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); DB.pengumuman=demoPengumuman(); },
+  async addPengumuman(rec,key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const r={...rec,id:'P'+Date.now(),tarikh:toISOday(now())}; DB.pengumuman.unshift(r); store.set('igf_demo_v1',DB); return r; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pengumuman',key,rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.pengumuman.unshift(j.rec); return j.rec;
+  },
+  async hidePengumuman(id,key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id); store.set('igf_demo_v1',DB); return; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pengumuman_hide',key,id})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id);
+  },
   async auth(key){
     if(!key) return false;
     if(DEMO) return key==='admin123';
@@ -865,6 +906,7 @@ function viewUtama(){
     ${lastP?`<div class="row" style="margin-top:14px"><span class="muted" style="font-size:13.5px">Teruskan:</span><a class="pill p-info" href="#ptj-${lastP.kod}" style="text-decoration:none">${esc(lastP.nama)} →</a></div>`:''}
   </section>
 
+  ${(()=>{const L=activePen();if(!L.length)return '';const show=L.slice(0,3);return `<section class="glass card penwrap" style="margin-top:var(--space-3)"><div class="row between" style="margin-bottom:6px"><div class="row" style="gap:10px"><span class="penicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></span><h2 class="hl">Pengumuman</h2></div><span class="muted num" style="font-size:13px">${L.length} aktif</span></div><div class="penlist" id="penlist">${show.map(p=>penHTML(p)).join('')}</div>${L.length>3?`<button class="btn btn-glass btn-sm" id="penmore" style="margin-top:10px">Lihat semua (${L.length})</button>`:''}</section>`})()}
   <section class="grid g4 sec" style="margin-top:var(--space-3)">
     <div class="glass widget countdown"><div class="label">Tarikh akhir ${esc(ymLabel(b))}</div><div class="cdwrap"><div class="cdring">${ringSVG(monthFrac(b),62,6,'url(#gg)')}<b>${Math.round(monthFrac(b)*100)}%</b></div><div><div class="big num metal-gold">${left>0?left:0}<span style="font-size:18px"> hari</span></div><div class="d muted" style="margin-top:6px;font-size:13px">${left>0?'lagi, hingga '+fD(dlBase):'Tarikh akhir telah lepas'}</div></div></div></div>
     <div class="glass widget stat"><div class="label">Sudah kemaskini</div><div class="v num">${done}<span class="muted" style="font-size:18px"> / ${tot}</span></div><div class="d">rekod KBK + PKK bulan ini</div></div>
@@ -1182,6 +1224,22 @@ function viewAdmin(){
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
     </div>
   </section>
+  <section class="grid g2" style="margin-top:var(--space-3)">
+    <div class="glass card">
+      <h3 class="hl">Siarkan pengumuman</h3>
+      <form id="fpen" style="margin-top:10px">
+        <div class="fgroup" style="margin-top:6px"><span class="label">Tajuk</span><input class="ctl" name="tajuk" maxlength="120" required placeholder="cth. Tarikh akhir kemaskini Mei: 28 Mei 2027"></div>
+        <div class="fgroup"><span class="label">Kandungan</span><textarea class="ctl" name="kandungan" maxlength="2000" placeholder="Butiran pengumuman. Pautan (https://...) akan boleh diklik."></textarea></div>
+        <div class="inl"><div><label>Keutamaan</label><select class="ctl" name="keutamaan" style="width:100%"><option>Biasa</option><option>Penting</option></select></div><div><label>Papar hingga (pilihan)</label><input class="ctl" type="date" name="tamat"></div></div>
+        <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold">Siarkan</button></div>
+      </form>
+    </div>
+    <div class="glass card">
+      <div class="row between"><h3 class="hl">Pengumuman aktif</h3><span class="muted num" style="font-size:13px">${activePen().length}</span></div>
+      <div class="penlist" id="penadmin" style="margin-top:8px">${activePen().map(p=>penHTML(p,true)).join('')||'<div class="empty">Tiada pengumuman aktif.</div>'}</div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">Pengumuman Penting dipaparkan di atas. Pengumuman tamat tempoh hilang sendiri selepas tarikh "Papar hingga".</p>
+    </div>
+  </section>
   <section class="glass card" style="margin-top:var(--space-3)">
     <h3 class="hl">Tetapan sistem</h3>
     <div class="facts" style="margin-top:12px">
@@ -1195,6 +1253,11 @@ function viewAdmin(){
   </section>`;
 }
 function bindAdmin(){
+  const fp=$('#fpen');
+  if(fp){fp.addEventListener('submit',async e=>{e.preventDefault();const tajuk=fp.tajuk.value.trim();if(!tajuk){fp.tajuk.focus();return}
+    try{await api.addPengumuman({tajuk,kandungan:fp.kandungan.value.trim(),keutamaan:fp.keutamaan.value,tamat:fp.tamat.value},adminKey.get());hud('Pengumuman disiarkan',tajuk);render()}
+    catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});}
+  $$('.pen-hide').forEach(bt=>bt.addEventListener('click',async()=>{bt.disabled=true;try{await api.hidePengumuman(bt.dataset.id,adminKey.get());hud('Pengumuman disembunyikan');render()}catch(err){bt.disabled=false;hud('Gagal',err.message)}}));
   const f=$('#fs1');if(!f)return;
   f.addEventListener('submit',async e=>{e.preventDefault();const kod=f.ptj.value.split(' ')[0].trim();if(!ptjBy[kod]){hud('PTJ tidak sah','Pilih daripada senarai');return}
     if(!(+f.amaun.value>0)){hud('Masukkan amaun');return}
@@ -1223,7 +1286,7 @@ function render(top){
   const on=$('#navlinks a.on'),ind=$('#navind');ind.style.opacity=on?1:0;if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
   $('#adminbtn').classList.toggle('cur',r==='admin');
   placeThumbs();bindTips($('#app'));enhance();
-  if(route==='utama'&&r!=='ptj')bindSearch();
+  if(route==='utama'&&r!=='ptj'){bindSearch();$('#penmore')?.addEventListener('click',e=>{$('#penlist').innerHTML=activePen().map(p=>penHTML(p)).join('');e.target.remove()})}
   if(r==='analitik'){
     $('#anB').onchange=e=>{AN.bulan=e.target.value;render()};$('#anP').onchange=e=>{AN.ppd=e.target.value;render()};
     bindSeg('anJ',v=>{AN.jenis=v;render()});bindSeg('anV',v=>{AN.view=v;$('#trend').innerHTML=v==='chart'?trendChart():trendTable();$$('#trend .trendline').forEach(p=>{try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});bindTrend()});bindTrend();
