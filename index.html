@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status Peruntukan KBK & PKK | JPN Sarawak</title>
+<meta name="claude:search" content="Prototype web tracker for monthly KBK and PKK allocation status at school and district PTJs. PTJs search by code or name, pick a month and record whether funds were received, committed, spent and updated in iGFMAS, with notes and server timestamps. Includes deadline analytics, a points and grade leaderboard, and an allocation disbursement log, styled as dark purple and gold glass.">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#110820;--bg-2:#1A0D31;--wall-top:#24113F;--wall-floor:#0D0618;
+  --text-1:#F7F3FF;--text-2:rgba(242,236,255,.88);--text-3:rgba(238,231,255,.70);
+  --separator:rgba(255,255,255,.10);--glass-stroke:rgba(255,255,255,.14);
+  --glass-top:rgba(255,255,255,.115);--glass-bottom:rgba(255,255,255,.045);--glass-tint:rgba(18,9,34,.42);
+  --violet:#8F5CF0;--violet-light:#B48CFF;--violet-mid:#7C4BDB;--violet-deep:#4A2296;
+  --gold:#E4C27A;--gold-light:#F5DFA3;--gold-pale:#FBEFC6;--gold-deep:#B8862E;--gold-ink:#2A1A05;
+  --s-kbk:#9466F0;--s-pkk:#C08A22;
+  --st-good:#0aac23;--st-good-text:#53c556;--st-warn:#fbb315;--st-serious:#f18a59;--st-crit:#dc3c3d;--st-neutral:rgba(238,231,255,.45);
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --space-1:6px;--space-2:10px;--space-3:14px;--space-4:20px;--space-5:28px;--space-6:48px;--space-7:96px;
+  --r-chip:10px;--r-icon:15px;--r-control:14px;--r-card:22px;--r-panel:28px;--r-hero:36px;
+  --shadow-glass:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 30px 60px -30px rgba(0,0,0,.7),0 10px 24px -12px rgba(0,0,0,.45);
+  --shadow-gold:inset 0 1px 0 rgba(255,255,255,.6),0 12px 28px -12px rgba(228,194,122,.8);
+  --shadow-icon:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 10px 22px -10px rgba(91,45,176,.9);
+  --blur-glass:blur(30px) saturate(175%);--blur-sheet:blur(36px) saturate(170%);
+  --grad-gold:linear-gradient(135deg,#FBEFC6 0%,#E3BF6A 38%,#B8862E 72%,#EFD38E 100%);
+  --grad-icon:linear-gradient(145deg,#B48CFF 0%,#7C4BDB 45%,#4A2296 100%);
+  --spring:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text-1);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+body{font-size:15.5px;line-height:1.5;letter-spacing:-.011em;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--gold-light)}
+.num{font-variant-numeric:tabular-nums}
+/* wallpaper */
+.wall{position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 90% at 30% 0%,var(--wall-top) 0%,var(--bg) 55%,var(--wall-floor) 100%);overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:drift 40s ease-in-out infinite alternate}
+.o1{width:52vw;height:52vw;left:-14vw;top:-16vw;background:rgba(124,75,219,.75);animation-duration:38s}
+.o2{width:36vw;height:36vw;right:-10vw;top:22vh;background:rgba(196,150,62,.42);animation-duration:44s}
+.o3{width:46vw;height:46vw;left:24vw;bottom:-24vw;background:rgba(150,70,190,.55);animation-duration:46s}
+.o4{width:26vw;height:26vw;left:-6vw;bottom:6vh;background:rgba(228,194,122,.25);animation-duration:34s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(6vw,4vh) scale(1.12)}}
+.noise{position:fixed;inset:0;z-index:-1;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glow{position:fixed;width:680px;height:680px;border-radius:50%;pointer-events:none;z-index:-1;left:0;top:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(143,92,240,.32) 0%,rgba(228,194,122,.08) 45%,transparent 70%);opacity:0;transition:opacity .6s}
+@media (hover:none){.glow{display:none}}
+/* glass */
+.glass{position:relative;background:linear-gradient(180deg,var(--glass-top),var(--glass-bottom)),var(--glass-tint);border:1px solid var(--glass-stroke);border-radius:var(--r-panel);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--blur-glass);backdrop-filter:var(--blur-glass)}
+.card{padding:var(--space-5)}
+.widget{border-radius:var(--r-card);padding:var(--space-4)}
+.metal-silver,.metal-purple,.metal-gold{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 5px rgba(8,3,18,.5)) drop-shadow(0 0 20px rgba(8,3,18,.3))}
+.metal-silver{color:#F1ECF8;background-image:linear-gradient(175deg,#FFFFFF 0%,#F1ECF8 40%,#C9C0DA 70%,#F4F0FA 100%)}
+.metal-purple{color:#B48CFF;background-image:linear-gradient(175deg,#FBF7FF 0%,#DCC6FF 30%,#A57BF2 58%,#7444D2 78%,#C6A6FF 100%)}
+.metal-gold{color:#E4C27A;background-image:linear-gradient(175deg,#FFF8E1 0%,#F4DA98 32%,#D2A54C 60%,#A9782A 80%,#F0D594 100%)}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-light)}
+.label{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
+.muted{color:var(--text-3)}
+.body2{color:var(--text-2)}
+h1,h2,h3{margin:0;font-weight:700}
+.t1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.04em}
+.t2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.03em}
+.hl{font-size:19px;line-height:1.2;letter-spacing:-.025em}
+.goldbar{width:64px;height:4px;border-radius:4px;background:var(--grad-gold);margin:12px 0 0}
+.tab-tl,.tab-br{position:absolute;width:58px;height:3px;background:var(--grad-gold);border-radius:3px}
+.tab-tl{left:28px;top:-1px}.tab-br{right:28px;bottom:-1px}
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:96px 20px 120px}
+.grid{display:grid;gap:var(--space-3)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media (max-width:640px){.g2{grid-template-columns:1fr}.wrap{padding-top:76px}}
+.row{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.between{justify-content:space-between}
+.sec{margin-top:var(--space-6)}
+.grid>*{min-width:0}
+@media (max-width:640px){.stage{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card{padding:22px 18px}.facts div{padding:8px 10px;font-size:13.5px}}
+.sechead{margin-bottom:var(--space-4)}
+.fade{animation:fadeUp .6s var(--spring) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px}
+.nav .brand{display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.navlinks{position:relative;display:flex;gap:2px}
+.navlinks a{position:relative;z-index:1;padding:8px 14px;border-radius:999px;color:var(--text-2);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
+.navlinks a.on{color:var(--gold-ink)}
+.navind{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--grad-gold);box-shadow:var(--shadow-gold);transition:left .45s var(--spring),width .45s var(--spring)}
+.appicon{width:30px;height:30px;border-radius:9px;background:var(--grad-icon);box-shadow:var(--shadow-icon);display:grid;place-items:center;color:var(--gold-light);font-size:13px;font-weight:800;flex:none}
+.appicon.lg{width:52px;height:52px;border-radius:var(--r-icon);font-size:20px}
+.tabbar{display:none}
+@media (max-width:760px){
+  .nav{left:12px;right:12px;transform:none;justify-content:center}.navlinks{display:none}
+  .tabbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;justify-content:space-around;padding:6px;border-radius:24px}
+  .tabbar a{flex:1;text-align:center;padding:8px 2px;border-radius:16px;font-size:11px;font-weight:600;color:var(--text-3);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .tabbar a svg{width:21px;height:21px}
+  .tabbar a.on{color:var(--gold-light);background:rgba(255,255,255,.07)}
+}
+/* buttons */
+.btn{appearance:none;border:0;cursor:pointer;border-radius:999px;padding:11px 20px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:transform .35s var(--spring),background .3s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:var(--grad-gold);color:var(--gold-ink);box-shadow:var(--shadow-gold)}
+.btn-glass{background:linear-gradient(180deg,var(--glass-top),var(--glass-bottom)),var(--glass-tint);border:1px solid var(--glass-stroke);color:var(--text-1)}
+.btn-glass:hover{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07)),var(--glass-tint)}
+.btn-sm{padding:7px 13px;font-size:13.5px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* segmented */
+.seg{display:inline-flex;position:relative;padding:3px;border-radius:var(--r-control);background:rgba(255,255,255,.07);border:1px solid var(--glass-stroke)}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:7px 14px;border-radius:var(--r-chip);font-size:13.5px;font-weight:600;color:var(--text-2);cursor:pointer;transition:color .3s}
+.seg button.on{color:var(--text-1)}
+.seg .thumb{position:absolute;top:3px;bottom:3px;border-radius:var(--r-chip);background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.3);transition:left .4s var(--spring),width .4s var(--spring)}
+select.ctl,input.ctl,textarea.ctl{background:rgba(255,255,255,.07);border:1px solid var(--glass-stroke);border-radius:12px;padding:9px 12px;font-size:14.5px;color:var(--text-1);width:100%}
+select.ctl{width:auto;padding-right:30px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F5DFA3' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+select.ctl option{background:#1A0D31}
+textarea.ctl{min-height:84px;resize:vertical}
+/* search */
+.search{position:relative;margin-top:var(--space-5)}
+.search input{width:100%;padding:17px 130px 17px 50px;font-size:17px;border-radius:999px;background:rgba(10,4,22,.55);border:1px solid rgba(228,194,122,.35);color:var(--text-1)}
+.search input::placeholder{color:var(--text-3)}
+.search .ico{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--gold)}
+.search .btn{position:absolute;right:6px;top:6px;bottom:6px}
+.results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;border-radius:var(--r-card);overflow:hidden;max-height:380px;overflow-y:auto;display:none}
+.results.show{display:block}
+.res{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--separator)}
+.res:last-child{border-bottom:0}
+.res:hover,.res.act{background:rgba(255,255,255,.08)}
+.res .nm{font-weight:600}
+.res .cd{font-size:13px;color:var(--text-3)}
+mark{background:rgba(228,194,122,.28);color:inherit;border-radius:3px;padding:0 1px}
+/* stat widgets */
+.stat .v{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:8px}
+.stat .d{font-size:13px;color:var(--text-3);margin-top:4px}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.pill .dot{width:8px;height:8px;border-radius:50%}
+.p-tepat{background:rgba(10,172,35,.15);color:var(--st-good-text);border-color:rgba(83,197,86,.35)}.p-tepat .dot{background:var(--st-good)}
+.p-lewat{background:rgba(251,179,21,.13);color:#FFD27A;border-color:rgba(251,179,21,.35)}.p-lewat .dot{background:var(--st-warn)}
+.p-tiada{background:rgba(220,60,61,.16);color:#FF8B8B;border-color:rgba(220,60,61,.45)}.p-tiada .dot{background:var(--st-crit)}
+.p-belum{background:rgba(255,255,255,.07);color:var(--text-2);border-color:var(--glass-stroke)}.p-belum .dot{background:var(--st-neutral)}
+.p-info{background:rgba(148,102,240,.16);color:#D7C2FF;border-color:rgba(180,140,255,.35)}
+.p-goldchip{background:rgba(228,194,122,.14);color:var(--gold-light);border-color:rgba(228,194,122,.35)}
+.grade{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;font-weight:800;font-size:17px;flex:none}
+.grade.lg{width:64px;height:64px;border-radius:20px;font-size:32px}
+.gA{background:rgba(10,172,35,.18);color:var(--st-good-text);border:1px solid rgba(83,197,86,.45)}
+.gB{background:rgba(148,102,240,.2);color:#D7C2FF;border:1px solid rgba(180,140,255,.45)}
+.gC{background:rgba(228,194,122,.16);color:var(--gold-light);border:1px solid rgba(228,194,122,.45)}
+.gD{background:rgba(241,138,89,.16);color:#FFB08C;border:1px solid rgba(241,138,89,.45)}
+.gE{background:rgba(220,60,61,.18);color:#FF8B8B;border:1px solid rgba(220,60,61,.5)}
+.gN{background:rgba(255,255,255,.06);color:var(--text-3);border:1px solid var(--glass-stroke)}
+/* tables */
+.tblwrap{overflow-x:auto;border-radius:var(--r-card)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 14px;border-bottom:1px solid var(--separator);white-space:nowrap;position:sticky;top:0;background:rgba(26,13,49,.92)}
+td{padding:11px 14px;border-bottom:1px solid var(--separator);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr.link{cursor:pointer}
+tbody tr.link:hover{background:rgba(255,255,255,.06)}
+td.r,th.r{text-align:right}
+.scrolltbl{max-height:560px;overflow:auto}
+/* steps */
+.stepn{width:34px;height:34px;border-radius:11px;background:var(--grad-gold);color:var(--gold-ink);display:grid;place-items:center;font-weight:800;box-shadow:var(--shadow-gold);flex:none}
+/* month strip */
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+@media (max-width:640px){.months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mchip{border:1px solid var(--glass-stroke);background:rgba(255,255,255,.05);border-radius:14px;padding:8px 4px 7px;text-align:center;cursor:pointer;transition:transform .35s var(--spring),background .3s}
+.mchip:hover{transform:translateY(-2px)}
+.mchip.on{border-color:var(--gold);background:rgba(228,194,122,.14);box-shadow:0 0 0 1px var(--gold) inset}
+.mchip .m{font-size:13px;font-weight:700}
+.mchip .bars{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.mchip .bars i{width:14px;height:5px;border-radius:3px;display:block}
+.mchip.fut{opacity:.45}
+.b-tepat{background:var(--st-good)}.b-lewat{background:var(--st-warn)}.b-tiada{background:var(--st-crit)}.b-belum{background:var(--st-neutral)}.b-na{background:rgba(255,255,255,.12)}
+/* facts */
+.facts{display:grid;grid-template-columns:auto 1fr;gap:0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid var(--separator)}
+.facts div{padding:9px 14px;border-bottom:1px solid var(--separator);font-size:14.5px}
+.facts div:nth-last-child(-n+2){border-bottom:0}
+.facts .k{color:var(--text-3)}
+.facts .v{text-align:right;font-weight:600}
+.stage{display:flex;gap:6px;margin:14px 0}
+.stage .s{flex:1;min-width:0;overflow-wrap:anywhere;padding:10px 8px;border-radius:14px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--separator);font-size:12.5px}
+.stage .s b{display:block;font-size:13.5px;margin-top:2px}
+.stage .s.ok{border-color:rgba(83,197,86,.45);background:rgba(10,172,35,.1)}
+.stage .s.part{border-color:rgba(251,179,21,.45);background:rgba(251,179,21,.08)}
+/* timeline */
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),rgba(228,194,122,.1));border-radius:2px}
+.tli{position:relative;padding:0 0 18px}
+.tli:before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg-2);border:2px solid var(--gold)}
+.note{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(228,194,122,.08);border:1px solid rgba(228,194,122,.22);font-size:14px;color:var(--text-2)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,2,12,.55);z-index:50;opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(720px,100%);transform:translate(-50%,105%);z-index:51;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 24px calc(28px + env(safe-area-inset-bottom));transition:transform .55s var(--spring);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05)),rgba(20,10,38,.82);-webkit-backdrop-filter:var(--blur-sheet);backdrop-filter:var(--blur-sheet);border:1px solid var(--glass-stroke);box-shadow:var(--shadow-glass)}
+.sheet:not(.show){visibility:hidden;transition:transform .55s var(--spring),visibility 0s .55s}
+.sheet.show{transform:translate(-50%,0)}
+.grabber{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 14px}
+.fgroup{margin-top:18px}
+.fgroup>.label{display:block;margin-bottom:8px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--separator);flex-wrap:wrap}
+.qrow:last-child{border-bottom:0}
+.qrow .q{font-weight:600}
+.qrow .sub{font-size:13px;color:var(--text-3)}
+.inl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;width:100%}
+.inl label{font-size:12.5px;color:var(--text-3);display:block;margin-bottom:4px}
+.hidden{display:none!important}
+/* HUD */
+.hud{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:60;padding:22px 26px;border-radius:24px;text-align:center;min-width:230px;max-width:86vw;opacity:0;pointer-events:none;transition:opacity .3s,transform .45s var(--spring);background:rgba(28,14,52,.82);-webkit-backdrop-filter:var(--blur-sheet);backdrop-filter:var(--blur-sheet);border:1px solid var(--glass-stroke);box-shadow:var(--shadow-glass)}
+.hud.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hud .ck{width:46px;height:46px;border-radius:50%;margin:0 auto 10px;background:var(--grad-gold);display:grid;place-items:center;color:var(--gold-ink);box-shadow:var(--shadow-gold)}
+/* banner */
+.demo{display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:16px;font-size:13.5px;color:var(--text-2);margin-bottom:var(--space-4)}
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:fixed;z-index:70;pointer-events:none;padding:9px 12px;border-radius:12px;font-size:13px;background:rgba(20,10,38,.94);border:1px solid var(--glass-stroke);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .15s;max-width:260px}
+.tip.show{opacity:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.stack{display:flex;height:22px;gap:2px;border-radius:6px;overflow:hidden}
+.stack div{height:100%;min-width:0;transition:flex .6s var(--spring)}
+.minibar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;min-width:90px}
+.minibar i{display:block;height:100%;border-radius:4px;background:var(--violet-light)}
+.diamond{width:7px;height:7px;background:var(--grad-gold);transform:rotate(45deg);flex:none;margin-top:8px}
+.li{display:flex;gap:12px;align-items:flex-start;padding:6px 0;color:var(--text-2)}
+.feed .it{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--separator);cursor:pointer}
+.feed .it:last-child{border-bottom:0}
+.empty{padding:28px;text-align:center;color:var(--text-3)}
+.countdown .big{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
+footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--text-3)}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.glow{display:none}}
+</style>
+</head>
+<body>
+<div class="wall"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div></div>
+<div class="noise"></div>
+<div class="glow" id="glow"></div>
+
+<nav class="nav glass" aria-label="Navigasi utama">
+  <div class="brand"><div class="appicon">₱</div><span>Status Peruntukan</span></div>
+  <div class="navlinks" id="navlinks">
+    <div class="navind" id="navind"></div>
+    <a href="#utama" data-r="utama">Utama</a>
+    <a href="#analitik" data-r="analitik">Analitik</a>
+    <a href="#prestasi" data-r="prestasi">Prestasi</a>
+    <a href="#penyaluran" data-r="penyaluran">Penyaluran</a>
+    <a href="#admin" data-r="admin">Admin</a>
+  </div>
+</nav>
+<nav class="tabbar glass" aria-label="Navigasi">
+  <a href="#utama" data-r="utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Utama</a>
+  <a href="#analitik" data-r="analitik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analitik</a>
+  <a href="#prestasi" data-r="prestasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>Prestasi</a>
+  <a href="#penyaluran" data-r="penyaluran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Penyaluran</a>
+  <a href="#admin" data-r="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Admin</a>
+</nav>
+
+<main class="wrap" id="app"><div class="glass card empty" style="margin-top:40px">Memuatkan data peruntukan…</div></main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+<div class="hud" id="hud" role="status" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ============ CONFIG ============
+   API_URL: kosongkan untuk mod prototaip (data contoh).
+   Selepas Apps Script dideploy, masukkan URL web app di sini. */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycby0FLMwuewuRSyRbwHrLReF61oliQ638opbfluRmg8oWy3YHu-zpt7pcXFplhIVo032ig/exec',
+  TAHUN: 2027,
+  BULAN_MULA: 1,          // penjejakan bermula Januari 2027
+  HARI_AKHIR: 28,         // tarikh akhir kemaskini setiap bulan
+  HARI_LANJUT: 5,         // jika penyaluran dibuat < 5 hari sebelum tarikh akhir, tarikh akhir = tarikh salur + 5 hari
+  DEMO_NOW: '2027-04-10T10:00:00+08:00'
+};
+const DEMO = !CONFIG.API_URL;
+let PTJ = [{"kod":"41600101","nama":"JABATAN PENDIDIKAN NEGERI SARAWAK","kodSekolah":"","ppd":"JPN SARAWAK","jenis":"JPN"},{"kod":"41607201","nama":"KOLEJ DATU PATINGGI ABANG HAJI ABDILLAH","kodSekolah":"","ppd":"JPN SARAWAK","jenis":"KOLEJ"},{"kod":"4160A401","nama":"KOLEJ TUN DATU TUANKU HJ BUJANG","kodSekolah":"","ppd":"JPN SARAWAK","jenis":"KOLEJ"},{"kod":"41602001","nama":"PPD BARAM","kodSekolah":"Y043","ppd":"PPD BARAM","jenis":"PPD"},{"kod":"41602901","nama":"PPD BAU","kodSekolah":"Y011","ppd":"PPD BAU","jenis":"PPD"},{"kod":"41602601","nama":"PPD BELAGA","kodSekolah":"Y072","ppd":"PPD BELAGA","jenis":"PPD"},{"kod":"41601501","nama":"PPD BETONG","kodSekolah":"Y110","ppd":"PPD BETONG","jenis":"PPD"},{"kod":"41600901","nama":"PPD BINTULU","kodSekolah":"Y090","ppd":"PPD BINTULU","jenis":"PPD"},{"kod":"41601801","nama":"PPD DALAT","kodSekolah":"Y101","ppd":"PPD DALAT","jenis":"PPD"},{"kod":"41602501","nama":"PPD DARO","kodSekolah":"Y102","ppd":"PPD DARO","jenis":"PPD"},{"kod":"41602301","nama":"PPD JULAU","kodSekolah":"Y062","ppd":"PPD JULAU","jenis":"PPD"},{"kod":"41601601","nama":"PPD KANOWIT","kodSekolah":"Y033","ppd":"PPD KANOWIT","jenis":"PPD"},{"kod":"41600701","nama":"PPD KAPIT","kodSekolah":"Y070","ppd":"PPD KAPIT","jenis":"PPD"},{"kod":"41601001","nama":"PPD KUCHING","kodSekolah":"Y010","ppd":"PPD KUCHING","jenis":"PPD"},{"kod":"41602201","nama":"PPD LAWAS","kodSekolah":"Y052","ppd":"PPD LAWAS","jenis":"PPD"},{"kod":"41600501","nama":"PPD LIMBANG","kodSekolah":"Y050","ppd":"PPD LIMBANG","jenis":"PPD"},{"kod":"41601401","nama":"PPD LUBOK ANTU","kodSekolah":"Y023","ppd":"PPD LUBOK ANTU","jenis":"PPD"},{"kod":"41603001","nama":"PPD LUNDU","kodSekolah":"Y014","ppd":"PPD LUNDU","jenis":"PPD"},{"kod":"41602401","nama":"PPD MERADONG","kodSekolah":"","ppd":"PPD MERADONG","jenis":"PPD"},{"kod":"41600401","nama":"PPD MIRI","kodSekolah":"Y040","ppd":"PPD MIRI","jenis":"PPD"},{"kod":"41601701","nama":"PPD MUKAH","kodSekolah":"Y100","ppd":"PPD MUKAH","jenis":"PPD"},{"kod":"4160L801","nama":"PPD PADAWAN","kodSekolah":"Y012","ppd":"PPD PADAWAN","jenis":"PPD"},{"kod":"41600801","nama":"PPD SAMARAHAN","kodSekolah":"Y080","ppd":"PPD SAMARAHAN","jenis":"PPD"},{"kod":"41601301","nama":"PPD SARATOK","kodSekolah":"Y111","ppd":"PPD SARATOK","jenis":"PPD"},{"kod":"41600601","nama":"PPD SARIKEI","kodSekolah":"Y060","ppd":"PPD SARIKEI","jenis":"PPD"},{"kod":"4160L901","nama":"PPD SELANGAU","kodSekolah":"Y032","ppd":"PPD SELANGAU","jenis":"PPD"},{"kod":"41601101","nama":"PPD SERIAN","kodSekolah":"Y082","ppd":"PPD SERIAN","jenis":"PPD"},{"kod":"41600301","nama":"PPD SIBU","kodSekolah":"Y030","ppd":"PPD SIBU","jenis":"PPD"},{"kod":"41602801","nama":"PPD SIMUNJAN","kodSekolah":"Y083","ppd":"PPD SIMUNJAN","jenis":"PPD"},{"kod":"41602701","nama":"PPD SONG","kodSekolah":"Y073","ppd":"PPD SONG","jenis":"PPD"},{"kod":"41600201","nama":"PPD SRI AMAN","kodSekolah":"Y020","ppd":"PPD SRI AMAN","jenis":"PPD"},{"kod":"41602101","nama":"PPD SUBIS","kodSekolah":"Y044","ppd":"PPD SUBIS","jenis":"PPD"},{"kod":"4160M101","nama":"PPD TATAU","kodSekolah":"Y092/Y093","ppd":"PPD TATAU","jenis":"PPD"},{"kod":"41605601","nama":"SMK (BM) SARATOK","kodSekolah":"YEA2201","ppd":"PPD SARATOK","jenis":"SMK"},{"kod":"4160J401","nama":"SMK AGAMA IGAN","kodSekolah":"YRA3201","ppd":"PPD DALAT","jenis":"SMK"},{"kod":"41603101","nama":"SMK AGAMA LIMBANG","kodSekolah":"YRA5101","ppd":"PPD LIMBANG","jenis":"SMK"},{"kod":"4160G101","nama":"SMK AGAMA MATANG 2","kodSekolah":"YRA1302","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160A501","nama":"SMK AGAMA MIRI","kodSekolah":"YRA4101","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160L101","nama":"SMK AGAMA SARATOK","kodSekolah":"YRA2201","ppd":"PPD SARATOK","jenis":"SMK"},{"kod":"41608801","nama":"SMK AGAMA SHEIKH HJ OTHMAN ABD WAHAB","kodSekolah":"YRA1301","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160D801","nama":"SMK AGAMA SIBU (S)","kodSekolah":"YRA3101","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160G401","nama":"SMK AGAMA TUN AHMAD ZAIDI","kodSekolah":"YRA1303","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160G901","nama":"SMK ASAJAYA","kodSekolah":"YEA8101","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160N101","nama":"SMK ASYAKIRIN","kodSekolah":"YEA9104","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"4160J201","nama":"SMK BAKO","kodSekolah":"YEA1205","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160A601","nama":"SMK BAKONG","kodSekolah":"YEE4301","ppd":"PPD SUBIS","jenis":"SMK"},{"kod":"4160J501","nama":"SMK BAKUN","kodSekolah":"YEA7102","ppd":"PPD BELAGA","jenis":"SMK"},{"kod":"41605301","nama":"SMK BALAI RINGIN","kodSekolah":"YEB8204","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"4160F301","nama":"SMK BALLEH","kodSekolah":"YEA7101","ppd":"PPD KAPIT","jenis":"SMK"},{"kod":"4160C401","nama":"SMK BANDAR BINTANGOR","kodSekolah":"YEA6301","ppd":"PPD MARADONG","jenis":"SMK"},{"kod":"41604301","nama":"SMK BANDAR BINTULU","kodSekolah":"YEA9101","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"41607601","nama":"SMK BANDAR KUCHING NO. 1","kodSekolah":"YEB1202","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160L401","nama":"SMK BANDAR SAMARIANG","kodSekolah":"YEA1209","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160C301","nama":"SMK BANDAR SARIKEI","kodSekolah":"YEB6101","ppd":"PPD SARIKEI","jenis":"SMK"},{"kod":"4160M801","nama":"SMK BANDAR SIBU","kodSekolah":"YEA3106","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41604401","nama":"SMK BARIO","kodSekolah":"YEB4303","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"4160G701","nama":"SMK BARU BINTULU","kodSekolah":"YEA9102","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"4160G601","nama":"SMK BARU MIRI","kodSekolah":"YEA4102","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160G801","nama":"SMK BATANG IGAN","kodSekolah":"YEA3202","ppd":"PPD DALAT","jenis":"SMK"},{"kod":"41607901","nama":"SMK BATU KAWA","kodSekolah":"YEA1304","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"41607801","nama":"SMK BATU LINTANG","kodSekolah":"YEE1204","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41603601","nama":"SMK BAU","kodSekolah":"YEE1101","ppd":"PPD BAU","jenis":"SMK"},{"kod":"4160G301","nama":"SMK BAWANG ASSAN","kodSekolah":"YEA3201","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160N201","nama":"SMK BEKENU","kodSekolah":"YEA4402","ppd":"PPD SUBIS","jenis":"SMK"},{"kod":"4160N501","nama":"SMK BELADIN","kodSekolah":"YEA2404","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"41603801","nama":"SMK BELAGA","kodSekolah":"YEE7201","ppd":"PPD BELAGA","jenis":"SMK"},{"kod":"4160C601","nama":"SMK BELAWAI","kodSekolah":"YEA6101","ppd":"PPD DARO","jenis":"SMK"},{"kod":"41604201","nama":"SMK BINTULU","kodSekolah":"YEE9103","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"4160M901","nama":"SMK BUKIT ASSEK","kodSekolah":"YEA3107","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160H101","nama":"SMK BUKIT LIMA","kodSekolah":"YEA3101","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160D401","nama":"SMK CHUNG CHENG","kodSekolah":"YFB3201","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160D301","nama":"SMK CHUNG HUA","kodSekolah":"YFB4101","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160A101","nama":"SMK CHUNG HUA (F)","kodSekolah":"YFB4101","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160B501","nama":"SMK DALAT","kodSekolah":"YEE3501","ppd":"PPD DALAT","jenis":"SMK"},{"kod":"4160A801","nama":"SMK DATO PERMAISURI","kodSekolah":"YEA4101","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"41606101","nama":"SMK DATUK HAJI ABDUL RAHMAN YAKUB (SEDAYA)","kodSekolah":"YEB3301","ppd":"PPD KANOWIT","jenis":"SMK"},{"kod":"41607401","nama":"SMK DATUK PATINGGI HJ. ABDUL GAPOR","kodSekolah":"YEA1201","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160B701","nama":"SMK DATUK PATINGGI KEDIT","kodSekolah":"YEE2402","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"4160K801","nama":"SMK DEMAK BARU","kodSekolah":"YEA1207","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160J301","nama":"SMK DESHON","kodSekolah":"YEA3102","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160E301","nama":"SMK DURIN","kodSekolah":"YEE3201","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160B801","nama":"SMK ENGKILILI","kodSekolah":"YEE2301","ppd":"PPD LUBOK ANTU","jenis":"SMK"},{"kod":"41605401","nama":"SMK GEDONG","kodSekolah":"YEA8302","ppd":"PPD SIMUNJAN","jenis":"SMK"},{"kod":"41608001","nama":"SMK GREEN ROAD","kodSekolah":"YEB1201","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160P901","nama":"SMK HAJJAH LAILA TAIB (ASAJAYA NO.2)","kodSekolah":"","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160L201","nama":"SMK JALAN ARANG","kodSekolah":"YEA1206","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160D901","nama":"SMK JALAN OYA","kodSekolah":"YEE3202","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41605501","nama":"SMK JULAU","kodSekolah":"YEB6201","ppd":"PPD JULAU","jenis":"SMK"},{"kod":"4160P501","nama":"SMK JULAU NO.2","kodSekolah":"YEA6202","ppd":"PPD JULAU","jenis":"SMK"},{"kod":"4160D601","nama":"SMK KABONG","kodSekolah":"YEA2202","ppd":"PPD SARATOK","jenis":"SMK"},{"kod":"41603901","nama":"SMK KAI CHUNG","kodSekolah":"YFB6301","ppd":"PPD MARADONG","jenis":"SMK"},{"kod":"41605801","nama":"SMK KALAKA","kodSekolah":"YEE2202","ppd":"PPD SARATOK","jenis":"SMK"},{"kod":"4160E101","nama":"SMK KAMPUNG NANGKA","kodSekolah":"YEE3102","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41606001","nama":"SMK KANOWIT","kodSekolah":"YEA3302","ppd":"PPD KANOWIT","jenis":"SMK"},{"kod":"41606301","nama":"SMK KAPIT","kodSekolah":"YEE7101","ppd":"PPD KAPIT","jenis":"SMK"},{"kod":"4160N601","nama":"SMK KAPIT NO.2","kodSekolah":"YEA7103","ppd":"PPD KAPIT","jenis":"SMK"},{"kod":"4160F201","nama":"SMK KATIBAS","kodSekolah":"YEA7301","ppd":"PPD SONG","jenis":"SMK"},{"kod":"4160Q101","nama":"SMK KEMENA","kodSekolah":"YEA9105","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"4160J101","nama":"SMK KIDURONG","kodSekolah":"YEA9103","ppd":"PPD BINTULU","jenis":"SMK"},{"kod":"4160K701","nama":"SMK KOTA SAMARAHAN","kodSekolah":"YEA8102","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160L701","nama":"SMK KUBONG","kodSekolah":"YEA5102","ppd":"PPD LIMBANG","jenis":"SMK"},{"kod":"41606401","nama":"SMK KUCHING HIGH","kodSekolah":"","ppd":"","jenis":"SMK"},{"kod":"4160D501","nama":"SMK KWONG HUA MIDDLE","kodSekolah":"YFB3203","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41603701","nama":"SMK LAKE","kodSekolah":"YEB1102","ppd":"PPD BAU","jenis":"SMK"},{"kod":"4160M501","nama":"SMK LANANG","kodSekolah":"YEA3104","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41609201","nama":"SMK LAWAS","kodSekolah":"YEE5201","ppd":"PPD LAWAS","jenis":"SMK"},{"kod":"41609501","nama":"SMK LIMBANG","kodSekolah":"YEE5101","ppd":"PPD LIMBANG","jenis":"SMK"},{"kod":"4160D701","nama":"SMK LONG LAMA","kodSekolah":"YEB4302","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"4160H901","nama":"SMK LOPENG TENGAH","kodSekolah":"YEA4106","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160H201","nama":"SMK LUAK","kodSekolah":"YEA4103","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160A701","nama":"SMK LUAR BANDAR MIRI","kodSekolah":"YEE4401","ppd":"PPD SUBIS","jenis":"SMK"},{"kod":"4160E201","nama":"SMK LUAR BANDAR NO 1","kodSekolah":"YEB3201","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41609701","nama":"SMK LUBOK ANTU","kodSekolah":"YEB2301","ppd":"PPD LUBOK ANTU","jenis":"SMK"},{"kod":"4160F801","nama":"SMK LUNDU","kodSekolah":"YEE1401","ppd":"PPD LUNDU","jenis":"SMK"},{"kod":"4160A901","nama":"SMK LUTONG","kodSekolah":"YEE4101","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"41607501","nama":"SMK MARUDI","kodSekolah":"YEB4301","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"41603201","nama":"SMK MATANG HILIR","kodSekolah":"YEA1307","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160L501","nama":"SMK MATANG JAYA","kodSekolah":"YEA1208","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"41609801","nama":"SMK MATU","kodSekolah":"YEE6401","ppd":"PPD DARO","jenis":"SMK"},{"kod":"4160F401","nama":"SMK MEDAMIT","kodSekolah":"YEB5101","ppd":"PPD LIMBANG","jenis":"SMK"},{"kod":"4160E801","nama":"SMK MELUGU","kodSekolah":"YEE2102","ppd":"PPD SRI AMAN","jenis":"SMK"},{"kod":"41604101","nama":"SMK MERADONG","kodSekolah":"YEE6301","ppd":"PPD MARADONG","jenis":"SMK"},{"kod":"4160N301","nama":"SMK MERAPOK","kodSekolah":"YEA5202","ppd":"PPD LAWAS","jenis":"SMK"},{"kod":"4160J701","nama":"SMK MERBAU","kodSekolah":"YEA4107","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160E601","nama":"SMK METHODIST","kodSekolah":"YFB3101","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41608201","nama":"SMK MUARA TUANG","kodSekolah":"YEE8101","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160K901","nama":"SMK MUKAH","kodSekolah":"YEA3402","ppd":"PPD MUKAH","jenis":"SMK"},{"kod":"4160P601","nama":"SMK NANGA DAP","kodSekolah":"YEA3303","ppd":"PPD KANOWIT","jenis":"SMK"},{"kod":"4160L601","nama":"SMK OYA","kodSekolah":"YEA3501","ppd":"PPD DALAT","jenis":"SMK"},{"kod":"41608701","nama":"SMK PADAWAN","kodSekolah":"YEA1306","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"41608101","nama":"SMK PADUNGAN","kodSekolah":"YEE1205","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160F501","nama":"SMK PAKAN","kodSekolah":"YEA6201","ppd":"PPD JULAU","jenis":"SMK"},{"kod":"41603301","nama":"SMK PAKU","kodSekolah":"YEA1101","ppd":"PPD BAU","jenis":"SMK"},{"kod":"41608301","nama":"SMK PENDING","kodSekolah":"YEE1201","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41608401","nama":"SMK PENRISSEN","kodSekolah":"YEE1303","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160N701","nama":"SMK PESANTREN ABDUL TAIB MAHMUD","kodSekolah":"YFA8101","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"41608601","nama":"SMK PETRA JAYA","kodSekolah":"YEA1301","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160M301","nama":"SMK PUJUT","kodSekolah":"YEA4109","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160E901","nama":"SMK PUSA","kodSekolah":"YEA2401","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"4160G501","nama":"SMK RIAM","kodSekolah":"YEA4105","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160E401","nama":"SMK ROSLI DHOBY","kodSekolah":"YEE3101","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160C801","nama":"SMK SACRED HEART","kodSekolah":"YFB3102","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41604601","nama":"SMK SADONG HILIR (SEMERA)","kodSekolah":"YEA8303","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160P801","nama":"SMK SADONG JAYA","kodSekolah":"YEA8401","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"41606501","nama":"SMK SANTUBONG","kodSekolah":"YEA1305","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41605901","nama":"SMK SARATOK","kodSekolah":"YEE2201","ppd":"PPD SARATOK","jenis":"SMK"},{"kod":"4160B901","nama":"SMK SARIBAS","kodSekolah":"YEE2401","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"41604501","nama":"SMK SEBAUH","kodSekolah":"YEB9102","ppd":"PPD TATAU/SEBAUH","jenis":"SMK"},{"kod":"41605701","nama":"SMK SEBUYAU","kodSekolah":"YEA8304","ppd":"PPD SIMUNJAN","jenis":"SMK"},{"kod":"41606201","nama":"SMK SELIRIK","kodSekolah":"YEE7102","ppd":"PPD KAPIT","jenis":"SMK"},{"kod":"4160F901","nama":"SMK SEMATAN","kodSekolah":"YEA1401","ppd":"PPD LUNDU","jenis":"SMK"},{"kod":"4160J601","nama":"SMK SEMERAH PADI","kodSekolah":"YEA1309","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41609401","nama":"SMK SERI PATIAMBUN LIMBANG","kodSekolah":"YEA5101","ppd":"PPD LIMBANG","jenis":"SMK"},{"kod":"41607701","nama":"SMK SERI SETIA","kodSekolah":"YEA1202","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41605201","nama":"SMK SERIAN","kodSekolah":"YEB8205","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"41609101","nama":"SMK SG MAONG","kodSekolah":"YEA1203","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160C701","nama":"SMK SG PAOH","kodSekolah":"YEE6101","ppd":"PPD SARIKEI","jenis":"SMK"},{"kod":"41609001","nama":"SMK SG TAPANG","kodSekolah":"YEB8101","ppd":"PPD SAMARAHAN","jenis":"SMK"},{"kod":"4160M401","nama":"SMK SIBU JAYA","kodSekolah":"YEA3103","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41608901","nama":"SMK SIBURAN","kodSekolah":"YEE1302","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160F101","nama":"SMK SIMANGGANG","kodSekolah":"YEE2101","ppd":"PPD SRI AMAN","jenis":"SMK"},{"kod":"41604701","nama":"SMK SIMUNJAN NO 1","kodSekolah":"YEE8304","ppd":"PPD SIMUNJAN","jenis":"SMK"},{"kod":"4160E701","nama":"SMK SONG","kodSekolah":"YEE7301","ppd":"PPD SONG","jenis":"SMK"},{"kod":"4160C101","nama":"SMK SPAOH","kodSekolah":"YEA2402","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"4160H801","nama":"SMK SRI AMAN","kodSekolah":"YEA2101","ppd":"PPD SRI AMAN","jenis":"SMK"},{"kod":"41604801","nama":"SMK SRI SADONG","kodSekolah":"YEA8301","ppd":"PPD SIMUNJAN","jenis":"SMK"},{"kod":"4160C201","nama":"SMK ST ANTHONY","kodSekolah":"YFB6102","ppd":"PPD SARIKEI","jenis":"SMK"},{"kod":"4160C901","nama":"SMK ST ELIZABETH","kodSekolah":"YFB3103","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160F701","nama":"SMK ST LUKE","kodSekolah":"YFB2101","ppd":"PPD SRI AMAN","jenis":"SMK"},{"kod":"4160B601","nama":"SMK ST. AUGUSTINE","kodSekolah":"YFB2401","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"4160A201","nama":"SMK ST. COLUMBA","kodSekolah":"YFB4102","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"4160A301","nama":"SMK ST. JOSEPH","kodSekolah":"YFB4103","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"41606801","nama":"SMK ST. JOSEPH,KUCHING","kodSekolah":"YFB4103","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"41607101","nama":"SMK ST. MARY, KUCHING","kodSekolah":"YFB1205","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160B301","nama":"SMK ST. PATRICK","kodSekolah":"YFB3401","ppd":"PPD MUKAH","jenis":"SMK"},{"kod":"41606901","nama":"SMK ST. TERESA, KUCHING","kodSekolah":"YFB1203","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41607001","nama":"SMK ST. THOMAS, KUCHING","kodSekolah":"YFB1204","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"4160N401","nama":"SMK SUAI","kodSekolah":"YEA4401","ppd":"PPD SUBIS","jenis":"SMK"},{"kod":"4160B101","nama":"SMK SUBIS","kodSekolah":"YEB4401","ppd":"PPD SUBIS","jenis":"SMK"},{"kod":"41609601","nama":"SMK SUNDAR","kodSekolah":"YEA5201","ppd":"PPD LAWAS","jenis":"SMK"},{"kod":"4160M701","nama":"SMK SUNGAI MERAH","kodSekolah":"YEA3105","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"4160H301","nama":"SMK TABUAN JAYA","kodSekolah":"YEA1204","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41605101","nama":"SMK TAEE","kodSekolah":"YEA8201","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"4160L301","nama":"SMK TAMAN TUNKU","kodSekolah":"YEA4108","ppd":"PPD MIRI","jenis":"SMK"},{"kod":"41604901","nama":"SMK TARAT","kodSekolah":"YEB8203","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"4160B201","nama":"SMK TATAU","kodSekolah":"YEA9201","ppd":"PPD TATAU/SEBAUH","jenis":"SMK"},{"kod":"41605001","nama":"SMK TEBAKANG","kodSekolah":"YEB8202","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"4160P701","nama":"SMK TEBEDU","kodSekolah":"YEA8202","ppd":"PPD SERIAN","jenis":"SMK"},{"kod":"4160H401","nama":"SMK TELANG USAN","kodSekolah":"YEA4305","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"41603501","nama":"SMK TEMENGGONG DATUK LAWAI JAU","kodSekolah":"YEA4301","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"4160B401","nama":"SMK THREE RIVERS","kodSekolah":"YEE3401","ppd":"PPD MUKAH","jenis":"SMK"},{"kod":"4160C501","nama":"SMK TINGGI SARIKEI","kodSekolah":"YFB6101","ppd":"PPD SARIKEI","jenis":"SMK"},{"kod":"4160P401","nama":"SMK TINJAR","kodSekolah":"YEA4306","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"4160D101","nama":"SMK TIONG HIN","kodSekolah":"YFB3104","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41609901","nama":"SMK TOH PUAN DATUK PATINGGI HAJJAH NORMAH","kodSekolah":"YEE6402","ppd":"PPD DARO","jenis":"SMK"},{"kod":"41604001","nama":"SMK TONG HUA","kodSekolah":"YFB6302","ppd":"PPD MARADONG","jenis":"SMK"},{"kod":"41609301","nama":"SMK TRUSAN","kodSekolah":"YEB5202","ppd":"PPD LAWAS","jenis":"SMK"},{"kod":"41606601","nama":"SMK TUN ABANG HJ OPENG","kodSekolah":"YEE1301","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41607301","nama":"SMK TUN ABDUL RAZAK","kodSekolah":"YEB1301","ppd":"PPD PADAWAN","jenis":"SMK"},{"kod":"4160D201","nama":"SMK TUNG HUA","kodSekolah":"YFB3105","ppd":"PPD SIBU","jenis":"SMK"},{"kod":"41606701","nama":"SMK TUNKU ABDUL RAHMAN","kodSekolah":"YEA1303","ppd":"PPD KUCHING","jenis":"SMK"},{"kod":"41603401","nama":"SMK TUTOH APOH","kodSekolah":"YEA4304","ppd":"PPD BARAM","jenis":"SMK"},{"kod":"4160E501","nama":"SMK ULU BALINGIAN","kodSekolah":"YEA3401","ppd":"PPD SELANGAU","jenis":"SMK"},{"kod":"4160G201","nama":"SMK ULU LAYAR","kodSekolah":"YEA2403","ppd":"PPD BETONG","jenis":"SMK"},{"kod":"41608501","nama":"SMK WIRA PENRISSEN","kodSekolah":"YEA1302","ppd":"PPD SAMARAHAN","jenis":"SMK"}];
+const TZ = 'Asia/Kuching';
+const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const BLS = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const JENIS = {KBK:'Kebersihan Bangunan dan Kawasan',PKK:'Perkhidmatan Kawalan Keselamatan'};
+const ISU = ['Penerimaan peruntukan','Tanggungan (pesanan/ITPK)','Pembayaran','Kemaskini iGFMAS','Dokumen kontraktor','Lain-lain'];
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = ()=> DEMO ? new Date(CONFIG.DEMO_NOW) : new Date();
+const DAY = 864e5;
+const ym = (y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+const ymParts = s=>s.split('-').map(Number);
+const ymLabel = s=>{const [y,m]=ymParts(s);return `${BLN[m-1]} ${y}`};
+const fmtRM = n=> n==null||n===''||isNaN(n) ? '—' : 'RM '+Number(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtRMk = n=> n>=1e6 ? 'RM '+(n/1e6).toFixed(2)+' juta' : fmtRM(n);
+const dfmt = new Intl.DateTimeFormat('ms-MY',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'});
+const dtfmt = new Intl.DateTimeFormat('ms-MY',{timeZone:TZ,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const fD = d=> d? dfmt.format(new Date(d)) : '—';
+const fDT = d=> d? dtfmt.format(new Date(d)) : '—';
+// tarikh (YYYY-MM-DD) pada 23:59:59 waktu Malaysia
+const endOfDay = (s)=> new Date(s+'T23:59:59+08:00');
+const toISOday = d=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);return p};
+const curYM = ()=>{const d=now();const s=toISOday(d).slice(0,7);const min=ym(CONFIG.TAHUN,CONFIG.BULAN_MULA);const max=ym(CONFIG.TAHUN,12);return s<min?min:(s>max?max:s)};
+const monthsOfYear = ()=>Array.from({length:12},(_,i)=>ym(CONFIG.TAHUN,i+1));
+let ptjBy = Object.fromEntries(PTJ.map(p=>[p.kod,p]));
+let LOADED_AT=null;
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ============ DATA (mod prototaip: data contoh berbenih) ============ */
+let DB = {updates:[],salur:[]};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function genDemo(){
+  const R=rng(20270410), pick=a=>a[Math.floor(R()*a.length)], ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const N=['Aminah binti Jaya','Mohd Hafiz bin Ali','Lim Siew Ling','Jessica anak Nyipa','Rosli bin Bujang','Norhayati binti Ahmad','Daniel Ngau','Siti Zubaidah binti Hassan'];
+  const notes=[['Kemaskini iGFMAS','Capaian iGFMAS terganggu 3 hari, kemaskini dibuat selepas sistem pulih.'],['Pembayaran','Dokumen bayaran dalam semakan denda terma & syarat perjanjian.'],['Dokumen kontraktor','Invois kontraktor lewat diterima daripada syarikat.'],['Tanggungan (pesanan/ITPK)','Menunggu kelulusan ITPK sebelum tanggungan dibuat.'],['Penerimaan peruntukan','Waran peruntukan belum kelihatan dalam iGFMAS pada tarikh salur.']];
+  const updates=[], salur=[]; let id=1;
+  const NOW=now();
+  PTJ.forEach((p,pi)=>{
+    const r=R(); const prof = r<.55?'good':(r<.85?'mixed':'poor');
+    ['KBK','PKK'].forEach(j=>{
+      const base = (p.jenis==='PPD'? ri(180,780): p.jenis==='JPN'? ri(40,90): ri(14,95))*1000 + ri(0,999)+ri(0,99)/100;
+      for(let m=1;m<=4;m++){
+        const M=ym(CONFIG.TAHUN,m);
+        if(m===4 && R()>.72) continue;
+        let day = m===4? ri(1,9) : ri(2,22);
+        if(m===3 && R()<.04) day=ri(25,27);
+        const amt=Math.round(base*(.9+R()*.2)*100)/100;
+        const ts=`${M}-${String(day).padStart(2,'0')}`;
+        salur.push({id:'S'+(id++),kod:p.kod,jenis:j,bulan:M,amaun:amt,tarikh:ts,rujukan:`JPNS.IP/${j}/${String(m).padStart(2,'0')}/${ri(100,999)}`,catatan:''});
+        // update by PTJ
+        const dl=deadlineFor(p.kod,j,M,salur);
+        let mode;
+        const x=R();
+        if(m<4){
+          if(prof==='good') mode = x<.9?'tepat':(x<.97?'lewat':'tiada');
+          else if(prof==='mixed') mode = x<.62?'tepat':(x<.9?'lewat':'tiada');
+          else mode = x<.3?'tepat':(x<.7?'lewat':'tiada');
+        } else {
+          const pr = prof==='good'?.5:(prof==='mixed'?.25:.05);
+          mode = x<pr?'tepat':'tiada';
+        }
+        if(mode==='tiada') continue;
+        const sd=new Date(ts+'T09:00:00+08:00').getTime();
+        let t;
+        if(mode==='tepat'){ const lo=sd+DAY, hi=Math.min(dl.getTime()-3600e3, NOW.getTime()-3600e3); if(hi<=lo) continue; t=lo+R()*(hi-lo); }
+        else { const late = prof==='poor'? ri(2,21): ri(1,9); t=dl.getTime()+ (late-1)*DAY + ri(2,9)*3600e3; if(t>NOW.getTime()) continue; }
+        const igf = R() < (prof==='good'?.92:prof==='mixed'?.72:.5) ? 'Ya':'Belum';
+        const tg = R()<.85?'Ya':'Sebahagian';
+        const bl = igf==='Ya' ? (R()<.7?'Ya':'Sebahagian') : (R()<.4?'Sebahagian':'Belum');
+        const note = R()<(prof==='good'?.08:.22)? pick(notes):null;
+        const rec={id:'U'+(id++),ts:new Date(t).toISOString(),bulan:M,kod:p.kod,jenis:j,terima:'Ya',tarikhTerima:ts,amaunTerima:amt,
+          tanggung:tg,amaunTanggung:tg==='Ya'?amt:Math.round(amt*.6*100)/100,belanja:bl,amaunBelanja:bl==='Ya'?amt:(bl==='Sebahagian'?Math.round(amt*.5*100)/100:0),
+          igfmas:igf,isu:note?note[0]:'',catatan:note?note[1]:'',nama:pick(N),tel:'01'+ri(1,9)+'-'+ri(1000000,9999999)};
+        updates.push(rec);
+        if(R()<.12){ const t2=t+ri(2,6)*DAY; if(t2<NOW.getTime()) updates.push({...rec,id:'U'+(id++),ts:new Date(t2).toISOString(),igfmas:'Ya',belanja:'Ya',amaunBelanja:amt,isu:'',catatan:'Pembayaran selesai dan iGFMAS dikemaskini.'}); }
+      }
+    });
+  });
+  return {updates,salur};
+}
+
+/* ============ ATURAN TARIKH AKHIR & STATUS ============ */
+function deadlineFor(kod,jenis,bulan,salurList){
+  const [y,m]=ymParts(bulan);
+  const base = endOfDay(`${bulan}-${String(CONFIG.HARI_AKHIR).padStart(2,'0')}`);
+  const s=(salurList||DB.salur).filter(x=>x.kod===kod&&x.jenis===jenis&&x.bulan===bulan).sort((a,b)=>a.tarikh<b.tarikh?1:-1)[0];
+  if(s){ const ext = new Date(endOfDay(s.tarikh).getTime()+CONFIG.HARI_LANJUT*DAY); if(ext>base) return Object.assign(ext,{extended:true}); }
+  return base;
+}
+let IDX={};
+function indexUpdates(){
+  IDX={};
+  DB.updates.forEach(u=>{const k=u.kod+'|'+u.jenis+'|'+u.bulan;(IDX[k]=IDX[k]||[]).push(u)});
+  Object.values(IDX).forEach(a=>a.sort((x,y)=>x.ts<y.ts?-1:1));
+}
+function salurOf(kod,jenis,bulan){return DB.salur.filter(s=>s.kod===kod&&s.jenis===jenis&&s.bulan===bulan).sort((a,b)=>a.tarikh<b.tarikh?-1:1)}
+function statusOf(kod,jenis,bulan){
+  const list=IDX[kod+'|'+jenis+'|'+bulan]||[];
+  const dl=deadlineFor(kod,jenis,bulan);
+  const first=list[0], latest=list[list.length-1];
+  const N=now();
+  let st, late=0;
+  if(bulan>curYM() ) st='na';
+  else if(first){ const diff=new Date(first.ts)-dl; if(diff>0){st='lewat';late=Math.ceil(diff/DAY)} else st='tepat'; }
+  else st = N>dl ? 'tiada' : 'belum';
+  if(st==='tiada') late=Math.ceil((N-dl)/DAY);
+  let pts=null;
+  if(st==='tepat') pts = latest.igfmas==='Ya'?10:7;
+  else if(st==='lewat') pts = late<=7?5:2;
+  else if(st==='tiada') pts=0;
+  return {st,late,dl,first,latest,list,pts};
+}
+const ST_LABEL={tepat:'Tepat masa',lewat:'Lewat',tiada:'Tidak dikemaskini',belum:'Belum dikemaskini',na:'Belum bermula'};
+const ST_ICON={tepat:'✓',lewat:'!',tiada:'✕',belum:'',na:''};
+function pill(st,extra=''){const cls=st==='na'?'belum':st;return `<span class="pill p-${cls}"><span class="dot"></span>${ST_ICON[st]} ${ST_LABEL[st]}${extra}</span>`}
+function scoreOf(kod){
+  let pts=0,max=0,c={tepat:0,lewat:0,tiada:0,belum:0};
+  monthsOfYear().forEach(b=>{if(b>curYM())return;['KBK','PKK'].forEach(j=>{const s=statusOf(kod,j,b);if(s.st in c)c[s.st]++;if(s.pts!=null){pts+=s.pts;max+=10}})});
+  const pct = max? pts/max*100 : null;
+  return {pts,max,pct,grade:gradeOf(pct),c};
+}
+function gradeOf(p){if(p==null)return 'N';return p>=90?'A':p>=75?'B':p>=60?'C':p>=40?'D':'E'}
+const GRADE_TXT={A:'Cemerlang',B:'Baik',C:'Sederhana',D:'Lemah',E:'Kritikal',N:'Belum dinilai'};
+function gradeBadge(g,lg){return `<span class="grade g${g} ${lg?'lg':''}" title="Gred ${g==='N'?'—':g}: ${GRADE_TXT[g]}">${g==='N'?'—':g}</span>`}
+
+/* ============ API ============ */
+const api = {
+  async load(){
+    if(DEMO){
+      const saved=store.get('igf_demo_v1',null);
+      DB = saved || genDemo();
+      return;
+    }
+    const r=await fetch(CONFIG.API_URL+'?action=all&tahun='+CONFIG.TAHUN,{cache:'no-store'}); if(!r.ok) throw new Error('Pelayan tidak menjawab ('+r.status+')');
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan');
+    DB={updates:j.updates||[],salur:j.salur||[]};
+    if(j.ptj&&j.ptj.length){PTJ=j.ptj;ptjBy=Object.fromEntries(PTJ.map(p=>[p.kod,p]))}
+    if(j.settings){['TAHUN','HARI_AKHIR','HARI_LANJUT'].forEach(k=>{if(j.settings[k])CONFIG[k]=Number(j.settings[k])})}
+    LOADED_AT=new Date();
+  },
+  async submit(rec){
+    if(DEMO){ rec.id='U'+Date.now(); rec.ts=new Date(now().getTime()+(Date.now()%3600e3)).toISOString(); DB.updates.push(rec); store.set('igf_demo_v1',DB); return rec; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.updates.push(j.rec); return j.rec;
+  },
+  async addSalur(list,key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); list.forEach((s,i)=>{s.id='S'+Date.now()+i;DB.salur.push(s)}); store.set('igf_demo_v1',DB); return list; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'salur',key,list})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.salur.push(...j.list); return j.list;
+  },
+  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); }
+};
+
+/* ============ UI HELPERS ============ */
+function hud(title,sub){const h=$('#hud');h.innerHTML=`<div class="ck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-weight:700">${esc(title)}</div>${sub?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(sub)}</div>`:''}`;h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),2200)}
+function segmented(id,opts,val){return `<div class="seg" id="${id}" role="tablist">${opts.map(o=>`<button type="button" role="tab" data-v="${o[0]}" class="${o[0]===val?'on':''}" aria-selected="${o[0]===val}">${o[1]}</button>`).join('')}<div class="thumb"></div></div>`}
+function placeThumbs(){ $$('.seg').forEach(s=>{const on=$('button.on',s),t=$('.thumb',s);if(on&&t){t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'}}) }
+function bindSeg(id,cb){const s=$('#'+id);if(!s)return;s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',s).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});placeThumbs();cb(b.dataset.v)})}
+function monthSelect(id,val){const cur=curYM();return `<select class="ctl" id="${id}" aria-label="Pilih bulan">${monthsOfYear().map(b=>`<option value="${b}" ${b===val?'selected':''} ${b>cur?'disabled':''}>${ymLabel(b)}${b===cur?' (semasa)':''}</option>`).join('')}</select>`}
+const tip=$('#tip');
+function showTip(html,e){tip.innerHTML=html;tip.classList.add('show');moveTip(e)}
+function moveTip(e){const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-10),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-10);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.classList.remove('show')}
+function bindTips(root=document){$$('[data-tip]',root).forEach(el=>{el.addEventListener('mouseenter',e=>showTip(el.dataset.tip,e));el.addEventListener('mousemove',moveTip);el.addEventListener('mouseleave',hideTip)})}
+function copyText(t){const done=()=>hud('Disalin','Tampal dalam WhatsApp atau e-mel');try{navigator.clipboard.writeText(t).then(done,()=>fallback())}catch(e){fallback()}function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(t)}ta.remove()}}
+function downloadCSV(name,rows){const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){copyText(csv)}}
+const norm=s=>String(s||'').toUpperCase().replace(/SEKOLAH MENENGAH KEBANGSAAN/g,'SMK').replace(/[^A-Z0-9]+/g,' ').trim();
+
+/* ============ SEARCH ============ */
+function searchPTJ(q){
+  const n=norm(q); if(!n) return [];
+  const terms=n.split(' ');
+  return PTJ.map(p=>{
+    const hay=norm(p.kod+' '+p.kodSekolah+' '+p.nama+' '+p.ppd);
+    if(!terms.every(t=>hay.includes(t))) return null;
+    let sc=0; if(p.kod===n.replace(/ /g,'')||norm(p.kodSekolah)===n) sc+=100; if(norm(p.nama).startsWith(n)) sc+=20; if(norm(p.nama).includes(n)) sc+=10;
+    return {p,sc};
+  }).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.p.nama.localeCompare(b.p.nama)).slice(0,10).map(x=>x.p);
+}
+function hilite(txt,q){const ts=norm(q).split(' ').filter(Boolean);let out=esc(txt);ts.forEach(t=>{if(t.length<2)return;out=out.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return out}
+function bindSearch(){
+  const inp=$('#q'),res=$('#res');if(!inp)return;let act=-1,items=[];
+  const draw=()=>{items=searchPTJ(inp.value);act=-1;res.innerHTML=items.length?items.map((p,i)=>`<div class="res" data-k="${p.kod}" role="option"><div class="appicon">${p.jenis==='PPD'?'P':p.jenis==='SMK'?'S':p.jenis[0]}</div><div><div class="nm">${hilite(p.nama,inp.value)}</div><div class="cd num">Kod PTJ ${hilite(p.kod,inp.value)}${p.kodSekolah?' · Kod '+hilite(p.kodSekolah,inp.value):''}${p.ppd&&p.jenis==='SMK'?' · '+esc(p.ppd):''}</div></div></div>`).join(''):(inp.value.trim()?`<div class="empty">Tiada padanan. Cuba kod PTJ (cth. 41602001), kod sekolah (cth. YEA1201) atau sebahagian nama.</div>`:'');res.classList.toggle('show',!!inp.value.trim())};
+  inp.addEventListener('input',draw);
+  inp.addEventListener('keydown',e=>{const rs=$$('.res',res);if(e.key==='ArrowDown'){act=Math.min(act+1,rs.length-1);e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(act-1,0);e.preventDefault()}else if(e.key==='Enter'){const k=(rs[act]||rs[0])?.dataset.k;if(k)go('#ptj-'+k);return}else if(e.key==='Escape'){res.classList.remove('show');return}rs.forEach((r,i)=>r.classList.toggle('act',i===act));rs[act]?.scrollIntoView({block:'nearest'})});
+  res.addEventListener('click',e=>{const r=e.target.closest('.res');if(r)go('#ptj-'+r.dataset.k)});
+  $('#qbtn')?.addEventListener('click',()=>{const it=searchPTJ(inp.value);if(it[0])go('#ptj-'+it[0].kod);else draw()});
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.classList.remove('show')});
+}
+function go(h){location.hash=h}
+
+/* ============ AGGREGATES ============ */
+function monthSummary(bulan,jenisF,ppdF){
+  const c={tepat:0,lewat:0,tiada:0,belum:0,na:0},igf={ya:0,n:0},rows=[];
+  PTJ.forEach(p=>{ if(ppdF&&p.ppd!==ppdF)return; (jenisF==='SEMUA'?['KBK','PKK']:[jenisF]).forEach(j=>{const s=statusOf(p.kod,j,bulan);c[s.st]++;if(s.latest){igf.n++;if(s.latest.igfmas==='Ya')igf.ya++}rows.push({p,j,s})})});
+  const total=rows.length;
+  return {c,igf,rows,total};
+}
+
+/* ============ VIEWS ============ */
+function demoBanner(){return DEMO?`<div class="demo glass"><span class="pill p-goldchip">PROTOTAIP</span><span>Data contoh. Tarikh simulasi <b>${fD(now())}</b>, supaya analitik Januari hingga April 2027 boleh dilihat. Kemaskini yang anda hantar disimpan dalam pelayar ini sahaja.</span></div>`:''}
+
+function viewUtama(){
+  const b=curYM(), dlBase=endOfDay(`${b}-${CONFIG.HARI_AKHIR}`), left=Math.ceil((dlBase-now())/DAY);
+  const S=monthSummary(b,'SEMUA');
+  const done=S.c.tepat+S.c.lewat, tot=S.total;
+  const last=store.get('igf_last',null), lastP=last&&ptjBy[last];
+  const recent=[...DB.updates].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,7);
+  const sal=[...DB.salur].sort((a,b)=>a.tarikh<b.tarikh?1:-1).slice(0,6);
+  return `${demoBanner()}
+  <section class="glass card fade" style="border-radius:var(--r-hero);padding:clamp(24px,5vw,48px)">
+    <span class="tab-tl"></span><span class="tab-br"></span>
+    <div class="eyebrow">JPN Sarawak · Sektor Infrastruktur dan Perolehan</div>
+    <h1 class="t1" style="margin-top:12px"><span class="metal-silver">Status Peruntukan</span><br><span class="metal-gold">KBK &amp; PKK</span></h1>
+    <p class="body2" style="max-width:640px;margin:16px 0 0">Kemaskini sama ada peruntukan bulan ini telah <b>diterima</b>, <b>ditanggung</b> dan <b>dibelanjakan</b>, dan sama ada iGFMAS telah dikemaskini. Tarikh akhir: <b>${CONFIG.HARI_AKHIR} haribulan setiap bulan</b>.</p>
+    <div class="search">
+      <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Cari kod PTJ, kod sekolah atau nama PTJ" aria-label="Cari PTJ atau sekolah">
+      <button class="btn btn-gold" id="qbtn" type="button">Cari</button>
+      <div class="results glass" id="res" role="listbox"></div>
+    </div>
+    ${lastP?`<div class="row" style="margin-top:14px"><span class="muted" style="font-size:13.5px">Teruskan:</span><a class="pill p-info" href="#ptj-${lastP.kod}" style="text-decoration:none">${esc(lastP.nama)} →</a></div>`:''}
+  </section>
+
+  <section class="grid g4 sec" style="margin-top:var(--space-3)">
+    <div class="glass widget countdown fade"><div class="label">Tarikh akhir ${esc(ymLabel(b))}</div><div class="big num metal-gold" style="margin-top:10px">${left>0?left:0}<span style="font-size:18px"> hari</span></div><div class="d muted" style="margin-top:6px;font-size:13px">${left>0?'lagi, hingga '+fD(dlBase):'Tarikh akhir telah lepas'}</div></div>
+    <div class="glass widget stat fade"><div class="label">Sudah kemaskini</div><div class="v num">${done}<span class="muted" style="font-size:18px"> / ${tot}</span></div><div class="d">rekod KBK + PKK bulan ini</div></div>
+    <div class="glass widget stat fade"><div class="label">Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${S.c.tepat}</div><div class="d">${S.c.lewat} lewat · ${S.c.belum+S.c.tiada} belum</div></div>
+    <div class="glass widget stat fade"><div class="label">iGFMAS dikemaskini</div><div class="v num">${S.igf.n?Math.round(S.igf.ya/S.igf.n*100):0}%</div><div class="d">daripada rekod yang dihantar</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2 class="t2">Cara <span class="metal-gold">kemaskini</span></h2><div class="goldbar"></div></div>
+    <div class="grid g3">
+      ${[['Cari PTJ anda','Taip kod PTJ, kod sekolah atau nama. Pilih PTJ daripada senarai.'],['Pilih bulan','Bulan semasa dipilih secara automatik. Tukar bulan jika perlu kemaskini bulan lain.'],['Hantar status','Tandakan diterima, ditanggung, dibelanjakan dan iGFMAS. Tambah catatan jika ada isu.']].map((s,i)=>`<div class="glass card fade" style="border-radius:var(--r-card)"><div class="row"><div class="stepn">${i+1}</div><h3 class="hl">${s[0]}</h3></div><p class="body2" style="margin:12px 0 0;font-size:14.5px">${s[1]}</p></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="grid g2 sec">
+    <div class="glass card">
+      <div class="row between"><h3 class="hl">Kemaskini terkini</h3><span class="label">Cap masa pelayan</span></div>
+      <div class="feed" style="margin-top:8px">${recent.map(u=>{const s=statusOf(u.kod,u.jenis,u.bulan);return `<div class="it" onclick="go('#ptj-${u.kod}-${u.bulan}')"><span class="pill ${u.jenis==='KBK'?'p-info':'p-goldchip'}">${u.jenis}</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[u.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${fDT(u.ts)} · ${esc(ymLabel(u.bulan))}</div></div>${u.ts===s.first?.ts?pill(s.st):'<span class="pill p-belum">Pindaan</span>'}</div>`}).join('')||'<div class="empty">Belum ada kemaskini.</div>'}</div>
+    </div>
+    <div class="glass card">
+      <div class="row between"><h3 class="hl">Penyaluran terkini</h3><a href="#penyaluran" class="btn btn-glass btn-sm">Lihat semua</a></div>
+      <div class="feed" style="margin-top:8px">${sal.map(s=>`<div class="it" onclick="go('#ptj-${s.kod}-${s.bulan}')"><span class="pill ${s.jenis==='KBK'?'p-info':'p-goldchip'}">${s.jenis}</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">Disalurkan ${fD(s.tarikh)} · ${esc(ymLabel(s.bulan))}</div></div><div class="num" style="font-weight:600">${fmtRM(s.amaun)}</div></div>`).join('')}</div>
+    </div>
+  </section>`;
+}
+
+let AN={bulan:null,jenis:'SEMUA',ppd:'',view:'chart'};
+function lastClosed(){const c=monthsOfYear().filter(b=>b<=curYM()&&endOfDay(`${b}-${CONFIG.HARI_AKHIR}`)<now());return c[c.length-1]||curYM()}
+function viewAnalitik(){
+  AN.bulan=AN.bulan||lastClosed();
+  const S=monthSummary(AN.bulan,AN.jenis,AN.ppd);
+  const ppds=[...new Set(PTJ.map(p=>p.ppd).filter(Boolean))].sort();
+  const offenders=S.rows.filter(r=>r.s.st==='lewat'||r.s.st==='tiada').sort((a,b)=>(a.s.st===b.s.st?b.s.late-a.s.late:(a.s.st==='tiada'?-1:1)));
+  const pend=S.rows.filter(r=>r.s.st==='belum');
+  const T=S.total||1, segs=[['tepat','var(--st-good)'],['lewat','var(--st-warn)'],['tiada','var(--st-crit)'],['belum','var(--st-neutral)']];
+  // by PPD
+  const byP={};S.rows.forEach(r=>{const k=r.p.ppd||'Lain';(byP[k]=byP[k]||{t:0,ok:0,late:0,none:0});byP[k].t++;if(r.s.st==='tepat')byP[k].ok++;if(r.s.st==='lewat')byP[k].late++;if(r.s.st==='tiada')byP[k].none++});
+  const ppdRows=Object.entries(byP).sort((a,b)=>a[1].ok/a[1].t-b[1].ok/b[1].t);
+  return `${demoBanner()}
+  <div class="sechead"><div class="eyebrow">Analitik</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Siapa kemaskini</span> <span class="metal-gold">tepat masa</span></h1><div class="goldbar"></div></div>
+  <div class="glass widget row" style="margin-bottom:var(--space-3)">
+    ${monthSelect('anB',AN.bulan)}
+    ${segmented('anJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK']],AN.jenis)}
+    <select class="ctl" id="anP" aria-label="Tapis PPD"><option value="">Semua PPD</option>${ppds.map(p=>`<option ${p===AN.ppd?'selected':''}>${esc(p)}</option>`).join('')}</select>
+  </div>
+  <section class="grid g4">
+    <div class="glass widget stat"><div class="label">Rekod dijangka</div><div class="v num">${S.total}</div><div class="d">${AN.jenis==='SEMUA'?'PTJ × KBK & PKK':'PTJ'} · ${esc(ymLabel(AN.bulan))}</div></div>
+    <div class="glass widget stat"><div class="label">✓ Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${Math.round(S.c.tepat/T*100)}%</div><div class="d num">${S.c.tepat} rekod</div></div>
+    <div class="glass widget stat"><div class="label">! Lewat · ✕ Tiada</div><div class="v num" style="color:#FFD27A">${S.c.lewat} <span style="color:#FF8B8B">· ${S.c.tiada}</span></div><div class="d">${S.c.belum} belum (sebelum tarikh akhir)</div></div>
+    <div class="glass widget stat"><div class="label">iGFMAS dikemaskini</div><div class="v num">${S.igf.n?Math.round(S.igf.ya/S.igf.n*100):0}%</div><div class="d num">${S.igf.ya} daripada ${S.igf.n} yang hantar</div></div>
+  </section>
+  <section class="glass card sec" style="margin-top:var(--space-3)">
+    <div class="row between"><h3 class="hl">Pecahan status · ${esc(ymLabel(AN.bulan))}</h3></div>
+    <div class="stack" style="margin-top:16px">${segs.map(([k,c])=>S.c[k]?`<div style="flex:${S.c[k]};background:${c}" data-tip="<b>${ST_LABEL[k]}</b><br>${S.c[k]} rekod (${Math.round(S.c[k]/T*100)}%)"></div>`:'').join('')}</div>
+    <div class="legend" style="margin-top:12px">${segs.map(([k,c])=>`<span><i style="background:${c}"></i>${ST_ICON[k]} ${ST_LABEL[k]} <b class="num">${S.c[k]}</b></span>`).join('')}</div>
+  </section>
+  <section class="glass card" style="margin-top:var(--space-3)">
+    <div class="row between"><div><h3 class="hl">Peratus tepat masa mengikut bulan</h3><div class="muted" style="font-size:13px;margin-top:2px">Hanya bulan yang tarikh akhirnya telah tamat</div></div>${segmented('anV',[['chart','Carta'],['table','Jadual']],AN.view)}</div>
+    <div id="trend" style="margin-top:14px">${AN.view==='chart'?trendChart():trendTable()}</div>
+  </section>
+  <section class="grid g2" style="margin-top:var(--space-3)">
+    <div class="glass card" style="padding-bottom:12px">
+      <div class="row between"><div><h3 class="hl" style="color:#FF8B8B">PTJ lewat &amp; tidak kemaskini</h3><div class="muted" style="font-size:13px">${offenders.length} rekod · disusun ikut paling teruk</div></div>
+      <div class="row"><button class="btn btn-glass btn-sm" id="cpWA">Salin peringatan</button><button class="btn btn-glass btn-sm" id="csvOff">CSV</button></div></div>
+      <div class="tblwrap scrolltbl" style="margin-top:12px"><table><thead><tr><th>PTJ</th><th>Jenis</th><th>Status</th><th class="r">Hari</th></tr></thead><tbody>
+      ${offenders.map(r=>`<tr class="link" onclick="go('#ptj-${r.p.kod}-${AN.bulan}')"><td><div style="font-weight:600">${esc(r.p.nama)}</div><div class="muted num" style="font-size:12.5px">${r.p.kod}${r.p.ppd&&r.p.jenis==='SMK'?' · '+esc(r.p.ppd):''}</div></td><td>${r.j}</td><td>${pill(r.s.st)}</td><td class="r num">${r.s.late}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">Tiada PTJ lewat untuk pilihan ini.</td></tr>`}
+      </tbody></table></div>
+    </div>
+    <div class="glass card" style="padding-bottom:12px">
+      <h3 class="hl">Mengikut PPD</h3><div class="muted" style="font-size:13px">Peratus tepat masa, paling rendah di atas</div>
+      <div class="tblwrap scrolltbl" style="margin-top:12px"><table><thead><tr><th>PPD</th><th>Tepat</th><th class="r">Lewat</th><th class="r">Tiada</th></tr></thead><tbody>
+      ${ppdRows.map(([k,v])=>`<tr><td style="font-weight:600">${esc(k)}</td><td><div class="row" style="flex-wrap:nowrap"><div class="minibar" data-tip="${esc(k)}: ${v.ok} / ${v.t} tepat masa"><i style="width:${v.ok/v.t*100}%"></i></div><span class="num" style="font-size:13px">${Math.round(v.ok/v.t*100)}%</span></div></td><td class="r num">${v.late}</td><td class="r num">${v.none}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+  </section>
+  ${pend.length?`<section class="glass card" style="margin-top:var(--space-3)"><div class="row between"><h3 class="hl">Belum kemaskini (masih dalam tempoh)</h3><span class="pill p-belum num">${pend.length} rekod</span></div><p class="muted" style="font-size:13.5px;margin:6px 0 0">${pend.slice(0,40).map(r=>esc(r.p.nama)+' ('+r.j+')').join(' · ')}${pend.length>40?' · dan '+(pend.length-40)+' lagi':''}</p></section>`:''}`;
+}
+function trendData(){
+  return monthsOfYear().filter(b=>b<=curYM()&&endOfDay(`${b}-${CONFIG.HARI_AKHIR}`)<now()).map(b=>{const o={b};['KBK','PKK'].forEach(j=>{let ok=0,t=0;PTJ.forEach(p=>{if(AN.ppd&&p.ppd!==AN.ppd)return;const s=statusOf(p.kod,j,b);if(s.st==='na')return;t++;if(s.st==='tepat')ok++});o[j]=t?ok/t*100:null;o[j+'n']=ok;o[j+'t']=t});return o});
+}
+function trendChart(){
+  const D=trendData(), W=760,H=260,L=44,Rr=70,T=14,B=34, iw=W-L-Rr, ih=H-T-B;
+  const n=12, x=i=>L+ (iw)*(i/(n-1)), y=v=>T+ih*(1-v/100);
+  const ser=[['KBK','var(--s-kbk)'],['PKK','var(--s-pkk)']].filter(s=>AN.jenis==='SEMUA'||AN.jenis===s[0]);
+  let g='';
+  [0,25,50,75,100].forEach(v=>{g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,${v?0.07:0.22})"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" fill="rgba(238,231,255,.7)" font-size="12">${v}%</text>`});
+  BLS.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="rgba(238,231,255,${i<D.length?.7:.35})" font-size="12">${m}</text>`});
+  const ends={};ser.forEach(([j])=>{const d=D[D.length-1];if(d&&d[j]!=null)ends[j]=y(d[j])});if(ends.KBK!=null&&ends.PKK!=null&&Math.abs(ends.KBK-ends.PKK)<16){const m=(ends.KBK+ends.PKK)/2,up=ends.KBK<ends.PKK?'KBK':'PKK',dn=up==='KBK'?'PKK':'KBK';ends[up]=m-8;ends[dn]=m+8}
+  ser.forEach(([j,c])=>{const pts=D.map((d,i)=>[x(i),y(d[j])]).filter((p,i)=>D[i][j]!=null);if(!pts.length)return;
+    g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}" stroke="#1A0D31" stroke-width="2"/>`);
+    const lp=pts[pts.length-1];g+=`<text x="${lp[0]+10}" y="${(ends[j]??lp[1])+4}" fill="rgba(247,243,255,.95)" font-size="12.5" font-weight="600">${j} ${Math.round(D[D.length-1][j])}%</text>`;});
+  g+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="rgba(245,223,163,.5)" stroke-dasharray="3 3" opacity="0"/>`;
+  D.forEach((d,i)=>{g+=`<rect class="hit" data-i="${i}" x="${x(i)-iw/(n-1)/2}" y="${T}" width="${iw/(n-1)}" height="${ih}" fill="transparent"/>`});
+  return `<div class="legend" style="margin-bottom:8px">${ser.map(([j,c])=>`<span><i style="background:${c}"></i>${j} · ${JENIS[j]}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peratus tepat masa mengikut bulan">${g}</svg></div>`;
+}
+function bindTrend(){
+  const D=trendData();const svg=$('#trend svg');if(!svg)return;const xh=$('#xh',svg);
+  $$('.hit',svg).forEach(r=>{r.addEventListener('mousemove',e=>{const d=D[r.dataset.i];const cx=+r.getAttribute('x')+ +r.getAttribute('width')/2;xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('opacity',1);
+    showTip(`<b>${ymLabel(d.b)}</b>`+['KBK','PKK'].filter(j=>AN.jenis==='SEMUA'||AN.jenis===j).map(j=>`<div class="num" style="margin-top:3px"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--s-${j.toLowerCase()});margin-right:6px"></i>${j}: ${d[j]==null?'—':Math.round(d[j])+'%'} (${d[j+'n']}/${d[j+'t']})</div>`).join(''),e)});
+    r.addEventListener('mouseleave',()=>{hideTip();xh.setAttribute('opacity',0)})});
+}
+function trendTable(){const D=trendData();return `<div class="tblwrap"><table><thead><tr><th>Bulan</th><th class="r">KBK tepat masa</th><th class="r">PKK tepat masa</th></tr></thead><tbody>${D.map(d=>`<tr><td>${ymLabel(d.b)}</td>${['KBK','PKK'].map(j=>`<td class="r num">${d[j]==null?'—':Math.round(d[j])+'% ('+d[j+'n']+'/'+d[j+'t']+')'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+let PR={q:'',sort:'pct',dir:1,ppd:''};
+function viewPrestasi(){
+  const all=PTJ.map(p=>({p,...scoreOf(p.kod)}));
+  const dist={A:0,B:0,C:0,D:0,E:0,N:0};all.forEach(r=>dist[r.grade]++);
+  let rows=all.filter(r=>(!PR.ppd||r.p.ppd===PR.ppd)&&(!PR.q||norm(r.p.nama+' '+r.p.kod+' '+r.p.kodSekolah).includes(norm(PR.q))));
+  const ranked=[...all].filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct||b.c.tepat-a.c.tepat||a.p.nama.localeCompare(b.p.nama));
+  const rank=Object.fromEntries(ranked.map((r,i)=>[r.p.kod,i+1]));
+  rows.sort((a,b)=>PR.sort==='nama'?a.p.nama.localeCompare(b.p.nama)*PR.dir:((rank[a.p.kod]||999)-(rank[b.p.kod]||999))*PR.dir);
+  const ppds=[...new Set(PTJ.map(p=>p.ppd).filter(Boolean))].sort();
+  return `${demoBanner()}
+  <div class="sechead"><div class="eyebrow">Prestasi PTJ ${CONFIG.TAHUN}</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Gred</span> <span class="metal-gold">akauntabiliti</span></h1><div class="goldbar"></div></div>
+  <section class="grid g2">
+    <div class="glass card">
+      <h3 class="hl">Cara mata dikira</h3>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 12px">Setiap PTJ dinilai bagi KBK dan PKK setiap bulan, berdasarkan kemaskini <b>pertama</b> untuk bulan tersebut.</p>
+      <div class="facts">
+        <div class="k">✓ Tepat masa, iGFMAS sudah dikemaskini</div><div class="v num">10</div>
+        <div class="k">✓ Tepat masa, iGFMAS belum</div><div class="v num">7</div>
+        <div class="k">! Lewat 1 hingga 7 hari</div><div class="v num">5</div>
+        <div class="k">! Lewat lebih 7 hari</div><div class="v num">2</div>
+        <div class="k">✕ Tidak dikemaskini selepas tarikh akhir</div><div class="v num">0</div>
+      </div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Skor = jumlah mata ÷ mata maksimum bagi bulan yang telah dinilai. Gred: A ≥ 90%, B ≥ 75%, C ≥ 60%, D ≥ 40%, E &lt; 40%. Jika peruntukan disalurkan kurang ${CONFIG.HARI_LANJUT} hari sebelum tarikh akhir, tarikh akhir dilanjutkan ${CONFIG.HARI_LANJUT} hari selepas tarikh salur.</p>
+    </div>
+    <div class="glass card">
+      <h3 class="hl">Taburan gred</h3>
+      <div style="margin-top:14px">${['A','B','C','D','E','N'].map(g=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:10px">${gradeBadge(g)}<div style="width:110px;font-size:14px">${GRADE_TXT[g]}</div><div class="minibar" style="flex:1" data-tip="Gred ${g==='N'?'—':g}: ${dist[g]} PTJ"><i style="width:${dist[g]/PTJ.length*100}%;background:${g==='A'?'var(--st-good)':g==='E'?'var(--st-crit)':g==='D'?'var(--st-serious)':g==='C'?'var(--gold)':g==='B'?'var(--violet-light)':'rgba(255,255,255,.3)'}"></i></div><b class="num" style="width:36px;text-align:right">${dist[g]}</b></div>`).join('')}</div>
+    </div>
+  </section>
+  <section class="grid g2" style="margin-top:var(--space-3)">
+    ${[['Prestasi terbaik',ranked.slice(0,5)],['Perlu perhatian',ranked.slice(-5).reverse()]].map(([t,list])=>`<div class="glass card"><h3 class="hl">${t}</h3><div class="feed" style="margin-top:6px">${list.map(r=>`<div class="it" onclick="go('#ptj-${r.p.kod}')">${gradeBadge(r.grade)}<div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.p.nama)}</div><div class="muted num" style="font-size:12.5px">${r.c.tepat} tepat · ${r.c.lewat} lewat · ${r.c.tiada} tiada</div></div><b class="num">${Math.round(r.pct)}%</b></div>`).join('')}</div></div>`).join('')}
+  </section>
+  <section class="glass card" style="margin-top:var(--space-3);padding-bottom:12px">
+    <div class="row between"><h3 class="hl">Kedudukan semua PTJ</h3><div class="row"><input class="ctl" id="prQ" placeholder="Tapis nama atau kod" value="${esc(PR.q)}" style="width:200px"><select class="ctl" id="prP"><option value="">Semua PPD</option>${ppds.map(p=>`<option ${p===PR.ppd?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn btn-glass btn-sm" id="csvRank">CSV</button></div></div>
+    <div class="tblwrap scrolltbl" style="margin-top:12px"><table><thead><tr><th>#</th><th style="cursor:pointer" id="sNama">PTJ ↕</th><th>Gred</th><th class="r" style="cursor:pointer" id="sPct">Skor ↕</th><th class="r">Tepat</th><th class="r">Lewat</th><th class="r">Tiada</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="link" onclick="go('#ptj-${r.p.kod}')"><td class="num muted">${rank[r.p.kod]||'—'}</td><td><div style="font-weight:600">${esc(r.p.nama)}</div><div class="muted num" style="font-size:12.5px">${r.p.kod}${r.p.kodSekolah?' · '+r.p.kodSekolah:''}</div></td><td>${gradeBadge(r.grade)}</td><td class="r num">${r.pct==null?'—':Math.round(r.pct)+'%'}<div class="muted" style="font-size:12px">${r.pts}/${r.max}</div></td><td class="r num">${r.c.tepat}</td><td class="r num">${r.c.lewat}</td><td class="r num">${r.c.tiada}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>`;
+}
+
+let PY={bulan:null,jenis:'SEMUA'};
+function viewPenyaluran(){
+  PY.bulan=PY.bulan||curYM();
+  const list=DB.salur.filter(s=>s.bulan===PY.bulan&&(PY.jenis==='SEMUA'||s.jenis===PY.jenis)).sort((a,b)=>a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:ptjBy[a.kod].nama.localeCompare(ptjBy[b.kod].nama));
+  const tot={KBK:0,PKK:0};list.forEach(s=>tot[s.jenis]+=s.amaun);
+  const nP=new Set(list.map(s=>s.kod)).size;
+  return `${demoBanner()}
+  <div class="sechead"><div class="eyebrow">Status Penyaluran Peruntukan</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Apa yang</span> <span class="metal-gold">disalurkan</span></h1><div class="goldbar"></div></div>
+  <div class="glass widget row" style="margin-bottom:var(--space-3)">${monthSelect('pyB',PY.bulan)}${segmented('pyJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK']],PY.jenis)}<button class="btn btn-glass btn-sm" id="csvSal" style="margin-left:auto">CSV</button></div>
+  <section class="grid g3">
+    <div class="glass widget stat"><div class="label">PTJ menerima</div><div class="v num">${nP}<span class="muted" style="font-size:18px"> / ${PTJ.length}</span></div><div class="d">${esc(ymLabel(PY.bulan))}</div></div>
+    <div class="glass widget stat"><div class="label">Jumlah KBK</div><div class="v num" style="font-size:26px">${fmtRMk(tot.KBK)}</div><div class="d">${list.filter(s=>s.jenis==='KBK').length} penyaluran</div></div>
+    <div class="glass widget stat"><div class="label">Jumlah PKK</div><div class="v num" style="font-size:26px">${fmtRMk(tot.PKK)}</div><div class="d">${list.filter(s=>s.jenis==='PKK').length} penyaluran</div></div>
+  </section>
+  <section class="glass card" style="margin-top:var(--space-3);padding-bottom:12px">
+    <div class="tblwrap scrolltbl"><table><thead><tr><th>Tarikh salur</th><th>PTJ</th><th>Jenis</th><th class="r">Amaun</th><th>Rujukan</th><th>Status PTJ</th></tr></thead><tbody>
+    ${list.map(s=>{const st=statusOf(s.kod,s.jenis,s.bulan);return `<tr class="link" onclick="go('#ptj-${s.kod}-${s.bulan}')"><td class="num">${fD(s.tarikh)}</td><td><div style="font-weight:600">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${s.kod}</div></td><td>${s.jenis}</td><td class="r num">${fmtRM(s.amaun)}</td><td class="muted num" style="font-size:13px">${esc(s.rujukan)}</td><td>${pill(st.st)}</td></tr>`}).join('')||`<tr><td colspan="6" class="empty">Tiada penyaluran direkodkan untuk ${esc(ymLabel(PY.bulan))}.</td></tr>`}
+    </tbody></table></div>
+  </section>`;
+}
+
+let PT={bulan:null};
+function viewPTJ(kod,qb){
+  const p=ptjBy[kod]; if(!p) return `<div class="glass card empty">PTJ tidak dijumpai. <a href="#utama">Kembali ke carian</a></div>`;
+  store.set('igf_last',kod);
+  PT.bulan = qb || PT.bulan || curYM();
+  const sc=scoreOf(kod);
+  const strip=monthsOfYear().map(b=>{const fut=b>curYM();const ks=statusOf(kod,'KBK',b),ps=statusOf(kod,'PKK',b);return `<div class="mchip ${b===PT.bulan?'on':''} ${fut?'fut':''}" data-b="${b}" ${fut?'aria-disabled="true"':''} data-tip="<b>${ymLabel(b)}</b><br>KBK: ${ST_LABEL[ks.st]}<br>PKK: ${ST_LABEL[ps.st]}"><div class="m">${BLS[+b.slice(5)-1]}</div><div class="bars"><i class="b-${fut?'na':ks.st}"></i><i class="b-${fut?'na':ps.st}"></i></div></div>`}).join('');
+  return `${demoBanner()}
+  <a href="#utama" class="btn btn-glass btn-sm" style="margin-bottom:14px">← Cari PTJ lain</a>
+  <section class="glass card fade" style="border-radius:var(--r-hero)">
+    <span class="tab-tl"></span>
+    <div class="row between" style="align-items:flex-start;flex-wrap:nowrap;gap:18px">
+      <div style="min-width:0">
+        <div class="eyebrow">${p.jenis==='SMK'?'Sekolah · PTJ':p.jenis==='PPD'?'Pejabat Pendidikan Daerah · PTJ':'PTJ'}</div>
+        <h1 class="t2 metal-silver" style="margin-top:8px;font-size:clamp(24px,3.6vw,36px)">${esc(p.nama)}</h1>
+        <div class="row" style="margin-top:12px"><span class="pill p-goldchip num">Kod PTJ ${p.kod}</span>${p.kodSekolah?`<span class="pill p-info num">Kod ${esc(p.kodSekolah)}</span>`:''}${p.ppd&&p.jenis==='SMK'?`<span class="pill p-belum">${esc(p.ppd)}</span>`:''}</div>
+      </div>
+      <div style="text-align:center;flex:none">${gradeBadge(sc.grade,true)}<div class="num" style="font-weight:700;margin-top:6px">${sc.pct==null?'—':Math.round(sc.pct)+'%'}</div><div class="muted" style="font-size:12px">${GRADE_TXT[sc.grade]}</div></div>
+    </div>
+    <div style="margin-top:22px"><div class="row between" style="margin-bottom:8px"><span class="label">Pilih bulan ${CONFIG.TAHUN}</span><span class="legend" style="font-size:12px"><span><i class="b-tepat"></i>Tepat</span><span><i class="b-lewat"></i>Lewat</span><span><i class="b-tiada"></i>Tiada</span><span><i class="b-belum"></i>Belum</span></span></div><div class="months" id="mstrip">${strip}</div><div class="muted" style="font-size:12px;margin-top:6px">Bar kiri: KBK · Bar kanan: PKK</div></div>
+  </section>
+  <div class="row between" style="margin:var(--space-5) 0 var(--space-3)"><h2 class="t2"><span class="metal-silver">${esc(ymLabel(PT.bulan))}</span></h2>${PT.bulan===curYM()?'<span class="pill p-goldchip">Bulan semasa</span>':''}</div>
+  <section class="grid g2">${['KBK','PKK'].map(j=>jenisCard(p,j,PT.bulan)).join('')}</section>
+  <section class="glass card" style="margin-top:var(--space-3)">
+    <h3 class="hl">Sejarah kemaskini · ${esc(ymLabel(PT.bulan))}</h3>
+    <div class="tl" style="margin-top:16px">${historyHTML(kod,PT.bulan)}</div>
+  </section>`;
+}
+function jenisCard(p,j,b){
+  const s=statusOf(p.kod,j,b), sal=salurOf(p.kod,j,b), L=s.latest;
+  const stg=(lbl,v)=>`<div class="s ${v==='Ya'||v==='Sudah'?'ok':v==='Sebahagian'?'part':''}">${lbl}<b>${v||'—'}</b></div>`;
+  return `<div class="glass card">
+    <div class="row between"><div class="row"><div class="appicon">${j[0]}</div><div><h3 class="hl">${j}</h3><div class="muted" style="font-size:12.5px">${JENIS[j]}</div></div></div>${pill(s.st,s.st==='lewat'||s.st==='tiada'?` · ${s.late} hari`:'')}</div>
+    <div class="label" style="margin-top:18px;margin-bottom:8px">Penyaluran daripada JPN</div>
+    ${sal.length?`<div class="facts">${sal.map(x=>`<div class="k">${fD(x.tarikh)} · <span class="num" style="font-size:12.5px">${esc(x.rujukan)}</span></div><div class="v num">${fmtRM(x.amaun)}</div>`).join('')}</div>`:`<div class="facts"><div class="k">Tiada penyaluran direkodkan</div><div class="v">—</div></div>`}
+    <div class="stage">${stg('Diterima',L?.terima)}${stg('Ditanggung',L?.tanggung)}${stg('Dibelanjakan',L?.belanja)}${stg('iGFMAS',L?(L.igfmas==='Ya'?'Sudah':'Belum'):null)}</div>
+    <div class="facts">
+      <div class="k">Tarikh akhir</div><div class="v num">${fD(s.dl)}${s.dl.extended?' <span class="pill p-info" style="font-size:11px">dilanjutkan</span>':''}</div>
+      <div class="k">Kemaskini pertama</div><div class="v num">${s.first?fDT(s.first.ts):'—'}</div>
+      <div class="k">Kemaskini terkini</div><div class="v num">${L&&s.list.length>1?fDT(L.ts):(L?'Sama':'—')}</div>
+      ${L?`<div class="k">Tanggungan / Belanja</div><div class="v num">${fmtRM(L.amaunTanggung)} / ${fmtRM(L.amaunBelanja)}</div>`:''}
+      ${s.pts!=null?`<div class="k">Mata bulan ini</div><div class="v num">${s.pts} / 10</div>`:''}
+    </div>
+    ${L&&L.catatan?`<div class="note"><b>${esc(L.isu||'Catatan')}:</b> ${esc(L.catatan)}</div>`:''}
+    <div class="row" style="margin-top:16px">${s.st==='na'?`<span class="muted" style="font-size:13.5px">Bulan ini belum bermula.</span>`:`<button class="btn ${L?'btn-glass':'btn-gold'}" onclick="openForm('${p.kod}','${j}','${b}')">${L?'Pinda kemaskini':'Kemaskini '+j}</button>`}</div>
+  </div>`;
+}
+function historyHTML(kod,b){
+  const items=[];
+  ['KBK','PKK'].forEach(j=>{salurOf(kod,j,b).forEach(s=>items.push({t:s.tarikh+'T08:00:00+08:00',h:`<span class="pill p-goldchip">JPN</span> Peruntukan ${j} disalurkan <b class="num">${fmtRM(s.amaun)}</b>`,d:fD(s.tarikh)+' · '+esc(s.rujukan)}));
+    (IDX[kod+'|'+j+'|'+b]||[]).forEach((u,i)=>items.push({t:u.ts,h:`<span class="pill ${j==='KBK'?'p-info':'p-goldchip'}">${j}</span> ${i===0?'Kemaskini pertama':'Pindaan'} oleh ${esc(u.nama)}`,d:fDT(u.ts)+` · Terima: ${u.terima} · Tanggung: ${u.tanggung} · Belanja: ${u.belanja} · iGFMAS: ${u.igfmas==='Ya'?'Sudah':'Belum'}`,n:u.catatan?`<b>${esc(u.isu||'Catatan')}:</b> ${esc(u.catatan)}`:''}))});
+  items.sort((a,b)=>new Date(b.t)-new Date(a.t));
+  return items.map(i=>`<div class="tli"><div>${i.h}</div><div class="muted num" style="font-size:13px;margin-top:3px">${i.d}</div>${i.n?`<div class="note">${i.n}</div>`:''}</div>`).join('')||'<div class="muted">Tiada aktiviti untuk bulan ini.</div>';
+}
+
+/* ============ FORM ============ */
+function openForm(kod,j,b){
+  const p=ptjBy[kod], s=statusOf(kod,j,b), L=s.latest||{}, sal=salurOf(kod,j,b);
+  const salAmt=sal.reduce((a,x)=>a+x.amaun,0);
+  const yn=(name,opts,val)=>`<div class="seg" data-name="${name}">${opts.map(o=>`<button type="button" data-v="${o}" class="${o===val?'on':''}">${o}</button>`).join('')}<div class="thumb"></div></div>`;
+  $('#sheet').innerHTML=`<div class="grabber"></div>
+  <form id="fm" novalidate>
+    <div class="row between"><div><div class="eyebrow">${j} · ${esc(ymLabel(b))}</div><h2 class="t2" id="sheetTitle" style="margin-top:4px">${esc(p.nama)}</h2></div><button type="button" class="btn btn-glass btn-sm" onclick="closeForm()">Tutup</button></div>
+    <div class="row" style="margin-top:10px">${monthSelect('fB',b)} <span class="muted" style="font-size:13px">Tarikh akhir ${fD(deadlineFor(kod,j,b))}</span></div>
+    ${sal.length?`<div class="note" style="margin-top:12px">JPN telah menyalurkan <b class="num">${fmtRM(salAmt)}</b> pada ${sal.map(x=>fD(x.tarikh)).join(', ')}.</div>`:`<div class="note" style="margin-top:12px">Tiada penyaluran JPN direkodkan untuk bulan ini. Anda masih perlu kemaskini status.</div>`}
+    <div class="fgroup glass widget" style="padding:6px 18px">
+      <div class="qrow"><div><div class="q">1. Peruntukan diterima?</div><div class="sub">Waran/peruntukan kelihatan dalam iGFMAS</div></div>${yn('terima',['Ya','Belum'],L.terima||(sal.length?'Ya':'Belum'))}
+        <div class="inl" data-for="terima"><div><label>Tarikh terima</label><input class="ctl" type="date" name="tarikhTerima" value="${L.tarikhTerima||sal[0]?.tarikh||''}"></div><div><label>Amaun diterima (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunTerima" value="${L.amaunTerima??(salAmt||'')}"></div></div></div>
+      <div class="qrow"><div><div class="q">2. Peruntukan ditanggung?</div><div class="sub">Pesanan tempatan / ITPK telah dibuat</div></div>${yn('tanggung',['Ya','Sebahagian','Belum'],L.tanggung||'Belum')}
+        <div class="inl" data-for="tanggung"><div><label>Amaun tanggungan (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunTanggung" value="${L.amaunTanggung??''}"></div><div></div></div></div>
+      <div class="qrow"><div><div class="q">3. Peruntukan dibelanjakan?</div><div class="sub">Bayaran kepada kontraktor telah dibuat</div></div>${yn('belanja',['Ya','Sebahagian','Belum'],L.belanja||'Belum')}
+        <div class="inl" data-for="belanja"><div><label>Amaun dibelanjakan (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunBelanja" value="${L.amaunBelanja??''}"></div><div><label>Tarikh bayaran</label><input class="ctl" type="date" name="tarikhBayar" value="${L.tarikhBayar||''}"></div></div></div>
+      <div class="qrow"><div><div class="q">4. iGFMAS telah dikemaskini?</div><div class="sub">Status tanggungan dan bayaran dalam iGFMAS sepadan</div></div>${yn('igfmas',['Ya','Belum'],L.igfmas||'Belum')}</div>
+    </div>
+    <div id="warn" class="note hidden" style="border-color:rgba(251,179,21,.45);background:rgba(251,179,21,.08)"></div>
+    <div class="fgroup"><span class="label">Catatan isu (jika ada)</span>
+      <select class="ctl" name="isu" style="width:100%"><option value="">Tiada isu</option>${ISU.map(i=>`<option ${i===L.isu?'selected':''}>${i}</option>`).join('')}</select>
+      <textarea class="ctl" name="catatan" style="margin-top:8px" placeholder="Terangkan isu dan peringkat mana ia berlaku, cth. waran belum kelihatan dalam iGFMAS, menunggu invois kontraktor">${esc(L.catatan||'')}</textarea></div>
+    <div class="fgroup"><span class="label">Pegawai yang mengemaskini</span>
+      <div class="inl" style="margin-top:0"><div><label>Nama</label><input class="ctl" name="nama" required value="${esc(store.get('igf_nama','')||'')}" autocomplete="name"></div><div><label>No. telefon</label><input class="ctl" name="tel" required value="${esc(store.get('igf_tel','')||'')}" inputmode="tel" autocomplete="tel"></div></div>
+      ${p.needPin?`<div class="inl"><div><label>PIN PTJ (daripada JPN)</label><input class="ctl num" name="pin" type="password" inputmode="numeric" autocomplete="off" required value="${esc((store.get('igf_pin',{})||{})[kod]||'')}"></div><div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2)"><input type="checkbox" name="ingatPin" ${(store.get('igf_pin',{})||{})[kod]?'checked':''}> Ingat PIN pada peranti ini</label></div></div>`:''}</div>
+    <div class="row" style="margin-top:22px;justify-content:flex-end"><span class="muted" style="font-size:12.5px;margin-right:auto">Cap masa direkod oleh pelayan semasa dihantar.</span><button type="submit" class="btn btn-gold" id="fmGo">Hantar kemaskini</button></div>
+  </form>`;
+  $('#scrim').classList.add('show');$('#sheet').classList.add('show');$('#sheet').scrollTop=0;
+  requestAnimationFrame(placeThumbs);
+  const fm=$('#fm');
+  const val=n=>$(`.seg[data-name="${n}"] button.on`,fm)?.dataset.v;
+  const sync=()=>{['terima','tanggung','belanja'].forEach(n=>{const el=$(`[data-for="${n}"]`,fm);el.classList.toggle('hidden',val(n)==='Belum')});
+    const a=+fm.amaunTerima.value||0,t=+fm.amaunTanggung.value||0,bl=+fm.amaunBelanja.value||0, w=[];
+    if(val('belanja')!=='Belum'&&val('tanggung')==='Belum') w.push('Belanja ditanda tetapi tanggungan belum. Sila semak.');
+    if(val('terima')==='Ya'&&a&&bl>a*1.001) w.push('Amaun dibelanjakan melebihi amaun diterima bulan ini. Jika ia termasuk baki awal, nyatakan dalam catatan.');
+    if(val('igfmas')==='Belum'&&!fm.catatan.value.trim()) w.push('iGFMAS belum dikemaskini. Nyatakan sebab dalam catatan supaya JPN boleh membantu.');
+    const W=$('#warn');W.classList.toggle('hidden',!w.length);W.innerHTML=w.map(x=>'! '+esc(x)).join('<br>');};
+  $$('.seg',fm).forEach(s=>s.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!s.dataset.name)return;$$('button',s).forEach(x=>x.classList.toggle('on',x===bt));placeThumbs();sync()}));
+  fm.addEventListener('input',sync); sync();
+  $('#fB').addEventListener('change',e=>openForm(kod,j,e.target.value));
+  fm.addEventListener('submit',async e=>{e.preventDefault();
+    if(!fm.nama.value.trim()||!fm.tel.value.trim()){(fm.nama.value.trim()?fm.tel:fm.nama).focus();hud('Lengkapkan nama dan telefon');return}
+    if(p.needPin&&!fm.pin.value.trim()){fm.pin.focus();hud('Masukkan PIN PTJ');return}
+    const rec={bulan:$('#fB').value,kod,jenis:j,terima:val('terima'),tarikhTerima:fm.tarikhTerima.value,amaunTerima:+fm.amaunTerima.value||0,tanggung:val('tanggung'),amaunTanggung:+fm.amaunTanggung.value||0,belanja:val('belanja'),amaunBelanja:+fm.amaunBelanja.value||0,tarikhBayar:fm.tarikhBayar.value,igfmas:val('igfmas'),isu:fm.isu.value,catatan:fm.catatan.value.trim(),nama:fm.nama.value.trim(),tel:fm.tel.value.trim()};
+    store.set('igf_nama',rec.nama);store.set('igf_tel',rec.tel);
+    if(p.needPin){rec.pin=fm.pin.value.trim();const pins=store.get('igf_pin',{})||{};if(fm.ingatPin.checked)pins[kod]=rec.pin;else delete pins[kod];store.set('igf_pin',pins)}
+    const bt=$('#fmGo');bt.disabled=true;bt.textContent='Menghantar…';
+    try{const r=await api.submit(rec);indexUpdates();closeForm();const s2=statusOf(kod,j,rec.bulan);hud('Kemaskini direkod',`${fDT(r.ts)} · ${ST_LABEL[s2.st]}`);PT.bulan=rec.bulan;render()}
+    catch(err){bt.disabled=false;bt.textContent='Hantar kemaskini';hud('Gagal dihantar',err.message)}
+  });
+}
+function closeForm(){$('#scrim').classList.remove('show');$('#sheet').classList.remove('show')}
+$('#scrim').addEventListener('click',closeForm);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
+(()=>{let y0=null;const sh=$('#sheet');sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>0)sh.style.transform=`translate(-50%,${e.touches[0].clientY-y0}px)`},{passive:true});sh.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;sh.style.transform='';y0=null;if(d>120)closeForm()})})();
+
+/* ============ ADMIN ============ */
+function viewAdmin(){
+  return `${demoBanner()}
+  <div class="sechead"><div class="eyebrow">Untuk pegawai JPN</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Rekod</span> <span class="metal-gold">penyaluran</span></h1><div class="goldbar"></div></div>
+  <section class="grid g2">
+    <div class="glass card">
+      <h3 class="hl">Tambah satu penyaluran</h3>
+      <form id="fs1" style="margin-top:10px">
+        <div class="fgroup" style="margin-top:6px"><span class="label">PTJ</span><input class="ctl" list="ptjlist" name="ptj" placeholder="Taip kod PTJ atau nama" required><datalist id="ptjlist">${PTJ.map(p=>`<option value="${p.kod} · ${esc(p.nama)}">`).join('')}</datalist></div>
+        <div class="inl"><div><label>Jenis</label><select class="ctl" name="jenis" style="width:100%"><option>KBK</option><option>PKK</option></select></div><div><label>Bulan</label>${monthSelect('sB',curYM())}</div></div>
+        <div class="inl"><div><label>Tarikh salur</label><input class="ctl" type="date" name="tarikh" value="${toISOday(now())}" required></div><div><label>Amaun (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaun" required></div></div>
+        <div class="inl"><div><label>No. rujukan / waran</label><input class="ctl" name="rujukan"></div><div><label>Kunci admin</label><input class="ctl" type="password" name="key" placeholder="${DEMO?'Demo: admin123':''}" required></div></div>
+        <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold">Simpan penyaluran</button></div>
+      </form>
+    </div>
+    <div class="glass card">
+      <h3 class="hl">Tampal pukal dari Excel</h3>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Satu baris setiap penyaluran, dipisahkan tab (salin terus dari Excel): <b>Kod PTJ · Jenis · Bulan (YYYY-MM) · Tarikh salur (YYYY-MM-DD) · Amaun · Rujukan</b></p>
+      <textarea class="ctl num" id="bulk" style="min-height:150px" placeholder="41602001	KBK	2027-04	2027-04-12	653882.28	JPNS/KBK/04/112"></textarea>
+      <div id="bulkPrev" class="muted" style="font-size:13px;margin-top:8px"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><input class="ctl" type="password" id="bulkKey" placeholder="Kunci admin" style="width:170px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
+    </div>
+  </section>
+  <section class="glass card" style="margin-top:var(--space-3)">
+    <h3 class="hl">Tetapan sistem</h3>
+    <div class="facts" style="margin-top:12px">
+      <div class="k">Tahun penjejakan</div><div class="v">${CONFIG.TAHUN}, bermula ${BLN[CONFIG.BULAN_MULA-1]}</div>
+      <div class="k">Tarikh akhir kemaskini</div><div class="v">${CONFIG.HARI_AKHIR} haribulan, 11:59:59 malam</div>
+      <div class="k">Lanjutan jika penyaluran lewat</div><div class="v">${CONFIG.HARI_LANJUT} hari selepas tarikh salur</div>
+      <div class="k">Bilangan PTJ</div><div class="v num">${PTJ.length}</div>
+      <div class="k">Sumber data</div><div class="v">${DEMO?'Prototaip (data contoh)':'Google Sheets'}</div>
+    </div>
+    ${DEMO?`<div class="row" style="margin-top:14px"><button class="btn btn-glass btn-sm" id="resetDemo">Set semula data contoh</button></div>`:''}
+  </section>`;
+}
+function bindAdmin(){
+  const f=$('#fs1');if(!f)return;
+  f.addEventListener('submit',async e=>{e.preventDefault();const kod=f.ptj.value.split(' ')[0].trim();if(!ptjBy[kod]){hud('PTJ tidak sah','Pilih daripada senarai');return}
+    if(!(+f.amaun.value>0)){hud('Masukkan amaun');return}
+    try{await api.addSalur([{kod,jenis:f.jenis.value,bulan:$('#sB').value,tarikh:f.tarikh.value,amaun:+f.amaun.value,rujukan:f.rujukan.value,catatan:''}],f.key.value);hud('Penyaluran disimpan',ptjBy[kod].nama);f.reset()}catch(err){hud('Gagal',err.message)}});
+  const parse=()=>{const rows=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const c=l.split(/\t|,/).map(x=>x.trim());const r={kod:c[0],jenis:(c[1]||'').toUpperCase(),bulan:c[2],tarikh:c[3],amaun:+String(c[4]||'').replace(/[^0-9.]/g,''),rujukan:c[5]||'',catatan:''};const err=[];if(!ptjBy[r.kod])err.push('kod PTJ');if(!['KBK','PKK'].includes(r.jenis))err.push('jenis');if(!/^\d{4}-\d{2}$/.test(r.bulan||''))err.push('bulan');if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh||''))err.push('tarikh');if(!(r.amaun>0))err.push('amaun');return {r,err,i:i+1}});return rows};
+  $('#bulk').addEventListener('input',()=>{const rs=parse();const bad=rs.filter(x=>x.err.length);$('#bulkPrev').innerHTML=rs.length?`${rs.length-bad.length} baris sah${bad.length?` · <span style="color:#FF8B8B">${bad.length} ralat: ${bad.slice(0,5).map(b=>'baris '+b.i+' ('+b.err.join(', ')+')').join('; ')}</span>`:''}`:''});
+  $('#bulkGo').addEventListener('click',async()=>{const rs=parse();if(!rs.length)return;if(rs.some(x=>x.err.length)){hud('Betulkan ralat dahulu');return}try{await api.addSalur(rs.map(x=>x.r),$('#bulkKey').value);hud(rs.length+' penyaluran disimpan');$('#bulk').value='';$('#bulkPrev').textContent=''}catch(err){hud('Gagal',err.message)}});
+  $('#resetDemo')?.addEventListener('click',()=>{api.reset();indexUpdates();hud('Data contoh dijana semula')});
+}
+
+/* ============ ROUTER ============ */
+function render(top){
+  const h=location.hash.replace(/^#/,'');const parts=h.split('-');const r=parts[0]||'utama';
+  const qb=(parts[2]&&parts[3])?parts[2]+'-'+parts[3]:null;
+  let html='',route=r;
+  if(r==='analitik')html=viewAnalitik();
+  else if(r==='prestasi')html=viewPrestasi();
+  else if(r==='penyaluran')html=viewPenyaluran();
+  else if(r==='admin')html=viewAdmin();
+  else if(r==='ptj'){html=viewPTJ(parts[1],qb);route='utama'}
+  else {html=viewUtama();route='utama'}
+  $('#app').innerHTML=html+`<footer>Jabatan Pendidikan Negeri Sarawak · Kementerian Pendidikan<br>Sektor Infrastruktur dan Perolehan${LOADED_AT?`<br><span class="num">Data dimuatkan ${fDT(LOADED_AT)}</span> · <a href="javascript:void 0" id="reload">Muat semula</a>`:''}</footer>`;
+  $('#reload')?.addEventListener('click',reload);
+  $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===route));
+  const on=$('#navlinks a.on'),ind=$('#navind');if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
+  placeThumbs();bindTips($('#app'));
+  if(route==='utama'&&r!=='ptj')bindSearch();
+  if(r==='analitik'){
+    $('#anB').onchange=e=>{AN.bulan=e.target.value;render()};$('#anP').onchange=e=>{AN.ppd=e.target.value;render()};
+    bindSeg('anJ',v=>{AN.jenis=v;render()});bindSeg('anV',v=>{AN.view=v;$('#trend').innerHTML=v==='chart'?trendChart():trendTable();bindTrend()});bindTrend();
+    const off=monthSummary(AN.bulan,AN.jenis,AN.ppd).rows.filter(x=>x.s.st==='lewat'||x.s.st==='tiada');
+    $('#cpWA').onclick=()=>{const t=`*PERINGATAN: KEMASKINI STATUS PERUNTUKAN ${AN.jenis==='SEMUA'?'KBK & PKK':AN.jenis}*\nBulan: ${ymLabel(AN.bulan)}\nTarikh akhir: ${CONFIG.HARI_AKHIR} ${BLN[+AN.bulan.slice(5)-1]}\n\nPTJ berikut belum/lewat mengemaskini status penerimaan, tanggungan dan perbelanjaan serta iGFMAS:\n${off.filter(x=>x.s.st==='tiada').map((x,i)=>`${i+1}. ${x.p.nama} (${x.j})`).join('\n')||'Tiada'}\n\nMohon kemaskini dengan segera di laman Status Peruntukan. Terima kasih.`;copyText(t)};
+    $('#csvOff').onclick=()=>downloadCSV(`PTJ_lewat_${AN.bulan}.csv`,[['Kod PTJ','Nama PTJ','PPD','Jenis','Status','Hari','Kemaskini pertama']].concat(off.map(x=>[x.p.kod,x.p.nama,x.p.ppd,x.j,ST_LABEL[x.s.st],x.s.late,x.s.first?fDT(x.s.first.ts):''])));
+  }
+  if(r==='prestasi'){
+    const q2=$('#prQ');q2.oninput=e=>{PR.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#prQ');n.focus();n.setSelectionRange(pos,pos)};
+    $('#prP').onchange=e=>{PR.ppd=e.target.value;render()};
+    $('#sNama').onclick=()=>{PR.dir=PR.sort==='nama'?-PR.dir:1;PR.sort='nama';render()};$('#sPct').onclick=()=>{PR.dir=PR.sort==='pct'?-PR.dir:1;PR.sort='pct';render()};
+    $('#csvRank').onclick=()=>downloadCSV(`Prestasi_PTJ_${CONFIG.TAHUN}.csv`,[['Kod PTJ','Nama','PPD','Gred','Skor %','Mata','Tepat','Lewat','Tiada']].concat(PTJ.map(p=>{const s=scoreOf(p.kod);return [p.kod,p.nama,p.ppd,s.grade==='N'?'':s.grade,s.pct==null?'':Math.round(s.pct),s.pts+'/'+s.max,s.c.tepat,s.c.lewat,s.c.tiada]})));
+  }
+  if(r==='penyaluran'){$('#pyB').onchange=e=>{PY.bulan=e.target.value;render()};bindSeg('pyJ',v=>{PY.jenis=v;render()});
+    $('#csvSal').onclick=()=>downloadCSV(`Penyaluran_${PY.bulan}.csv`,[['Tarikh salur','Kod PTJ','Nama PTJ','Jenis','Amaun','Rujukan']].concat(DB.salur.filter(s=>s.bulan===PY.bulan).map(s=>[s.tarikh,s.kod,ptjBy[s.kod]?.nama,s.jenis,s.amaun,s.rujukan])))}
+  if(r==='ptj'){$$('#mstrip .mchip').forEach(c=>c.onclick=()=>{if(c.classList.contains('fut'))return;PT.bulan=c.dataset.b;history.replaceState(null,'','#ptj-'+parts[1]+'?b='+c.dataset.b);render()})}
+  if(r==='admin')bindAdmin();
+  if(top) window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{PT.bulan=null;render(true)});
+window.addEventListener('resize',()=>{placeThumbs();const on=$('#navlinks a.on'),ind=$('#navind');if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}});
+// cursor glow
+(()=>{if(matchMedia('(hover:none)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const g=$('#glow');let tx=0,ty=0,x=0,y=0;addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;g.style.opacity=1});(function loop(){x+=(tx-x)*.12;y+=(ty-y)*.12;g.style.transform=`translate(${x-340}px,${y-340}px)`;requestAnimationFrame(loop)})()})();
+
+async function reload(){try{await api.load();indexUpdates();render();hud('Data dikemas kini')}catch(e){hud('Gagal muat semula',e.message)}}
+document.addEventListener('visibilitychange',()=>{if(!DEMO&&document.visibilityState==='visible'&&LOADED_AT&&Date.now()-LOADED_AT>180000&&!$('#sheet').classList.contains('show'))reload()});
+(async()=>{try{await api.load()}catch(e){$('#app').innerHTML=`<div class="glass card empty"><h3 class="hl">Data tidak dapat dimuatkan</h3><p class="muted">${esc(e.message)}</p><button class="btn btn-gold" onclick="location.reload()">Cuba lagi</button></div>`;return}indexUpdates();render(true)})();
+</script>
+</body>
+</html>
