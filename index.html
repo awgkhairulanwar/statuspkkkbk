@@ -267,9 +267,23 @@ tr.link:hover .grade{transform:scale(1.12)}
 .splash-org{margin-top:14px;font-size:12.5px;color:var(--text-3);letter-spacing:.03em}
 @media (prefers-reduced-motion:reduce){.splash-bar i{width:100%}}
 
+
+.brand{cursor:pointer;border-radius:12px}
+.flybird{position:fixed;left:0;top:0;width:76px;margin:-19px 0 0 -38px;z-index:90;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 10px rgb(var(--sh) / .22))}
+.flybird .hbsvg .w1,.flybird .hbsvg .w2{animation:none}
+.feather{position:fixed;left:0;top:0;width:13px;height:13px;margin:-6px 0 0 -6px;z-index:89;pointer-events:none;will-change:transform}
+.feather svg{width:100%;height:100%;display:block}
+@keyframes flapfast{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.5)}}
+.brandsvg.launch{animation:launch .45s var(--spring)}
+.brandsvg g>*{opacity:var(--ib,1)}
+.brandsvg.catch{animation:catchb .6s var(--spring)}
+@keyframes launch{0%{transform:none}35%{transform:scale(.86) rotate(4deg)}100%{transform:none}}
+@keyframes catchb{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-3deg)}70%{transform:scale(.98)}100%{transform:none}}
 /* kenyalang (hornbill) */
 :root{--hb-body:#0B2A5B;--hb-band:#FFFFFF;--hb-op:.13}
 :root[data-mode=dark]{--hb-body:#A9C3FF;--hb-band:#07142B;--hb-op:.20}
+.motifs{--hb-head:var(--hb-body);--hb-eye:#FFFFFF}
+:root[data-mode=dark] .motifs{--hb-head:#FFFFFF;--hb-eye:#07142B}
 .hero>*:not(.motifs):not(.tab-tl):not(.tab-br){position:relative;z-index:1}
 .motifs{z-index:0}
 .hbfly{position:absolute;left:-25%;}
@@ -445,7 +459,7 @@ footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--te
 <div class="progress" id="progress"></div>
 
 <nav class="nav glass" aria-label="Navigasi utama">
-  <div class="brand" title="SiPANTAU: Sistem Pemantauan Peruntukan"><svg class="brandsvg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bgn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D5FC9"/><stop offset="1" stop-color="#0B2A5B"/></linearGradient><clipPath id="cln"><rect width="64" height="64" rx="15"/></clipPath></defs><rect width="64" height="64" rx="15" fill="url(#bgn)"/><g clip-path="url(#cln)"><path d="M31 28.4c3-7.4 10.6-11.4 20.5-9.5c-5 .8-8 3.8-9 9.6c-3.6-.9-7.4-1-11.5-.1z" fill="#F08A24"/><path d="M30 27.8C42 25.6 52.5 30.6 57 43c-5.4-5.4-13-7.6-27-6.2z" fill="#FFC72C"/><path d="M12 64V33a12 12 0 0 1 24 0v3c0 6-3 10-8 13l-4 2.5V64z" fill="#FFFFFF"/><circle cx="24" cy="32" r="4.4" fill="#0B2A5B"/><circle class="pupil" cx="24" cy="32" r="1.9" fill="#FFC72C"/></g></svg><span class="wordmark"><span class="wm-si">Si</span>PANTAU</span></div>
+  <div class="brand" id="brand" role="button" tabindex="0" aria-label="SiPANTAU, ke halaman utama" title="SiPANTAU: Sistem Pemantauan Peruntukan"><svg class="brandsvg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bgn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D5FC9"/><stop offset="1" stop-color="#0B2A5B"/></linearGradient><clipPath id="cln"><rect width="64" height="64" rx="15"/></clipPath></defs><rect width="64" height="64" rx="15" fill="url(#bgn)"/><g clip-path="url(#cln)"><path d="M31 28.4c3-7.4 10.6-11.4 20.5-9.5c-5 .8-8 3.8-9 9.6c-3.6-.9-7.4-1-11.5-.1z" fill="#F08A24"/><path d="M30 27.8C42 25.6 52.5 30.6 57 43c-5.4-5.4-13-7.6-27-6.2z" fill="#FFC72C"/><path d="M12 64V33a12 12 0 0 1 24 0v3c0 6-3 10-8 13l-4 2.5V64z" fill="#FFFFFF"/><circle cx="24" cy="32" r="4.4" fill="#0B2A5B"/><circle class="pupil" cx="24" cy="32" r="1.9" fill="#FFC72C"/></g></svg><span class="wordmark"><span class="wm-si">Si</span>PANTAU</span></div>
   <div class="navlinks" id="navlinks">
     <div class="navind" id="navind"></div>
     <a href="#utama" data-r="utama">Utama</a>
@@ -677,7 +691,7 @@ const norm=s=>String(s||'').toUpperCase().replace(/SEKOLAH MENENGAH KEBANGSAAN/g
 $('#themebtn').addEventListener('click',()=>{const r=document.documentElement,d=r.getAttribute('data-mode')==='dark';r.classList.add('tswitch');if(d)r.removeAttribute('data-mode');else r.setAttribute('data-mode','dark');store.set('igf_mode_x',1);try{localStorage.setItem('igf_mode',d?'light':'dark')}catch(e){}setTimeout(()=>r.classList.remove('tswitch'),500)});
 
 /* ============ MOTION ============ */
-const HORNBILL=`<svg viewBox="0 0 200 100" class="hbsvg" aria-hidden="true"><path d="M76 50 C60 47 42 45 24 44 L22 57 C42 57 60 56 77 56 Z" fill="var(--hb-body)"/><path d="M34 44.6 L32.5 57.3 L40 57.2 L41.5 45 Z" fill="var(--hb-band)"/><g class="w2"><path d="M104 46 C100 34 92 24 80 16 C88 26 92 32 94 38 C86 30 80 26 72 24 C82 32 88 38 92 44 Z" fill="var(--hb-body)" opacity=".55"/></g><path d="M74 50 C84 43 106 40 124 41 C132 41.5 137 44 139 48 C134 54 120 58 104 58 C92 58 82 56 74 54 Z" fill="var(--hb-body)"/><path d="M122 43 C126 36 135 33.5 141.5 36.5 C145 38.5 145 44.5 141 47.5 C135 50 128 49 123 47 Z" fill="var(--hb-body)"/><circle cx="139.5" cy="40.2" r="1.1" fill="var(--hb-band)"/><path d="M141.5 38 C152 36 165 38.5 176.5 46.5 C178.5 48 177.5 50.5 174.5 49.8 C164 46.8 152 45.6 142 46.6 Z" fill="#FFC72C"/><path d="M142.5 38.6 C147 33 155 29.6 164.5 30.2 C169.5 30.6 173.5 32 173.8 34.6 C170.5 33.4 166.5 33.6 162.5 35 C155.5 36.6 149 38 143.5 40.2 Z" fill="#E0701F"/><g class="w1"><path d="M100 46 C96 30 86 16 68 6 L74 14 L62 10 L72 19 L58 17 L72 26 L60 26 L76 33 L66 35 L84 40 C90 43 95 45 100 47 Z" fill="var(--hb-body)"/></g></svg>`;
+const HORNBILL=`<svg viewBox="0 0 200 100" class="hbsvg" aria-hidden="true"><path d="M76 50 C60 47 42 45 24 44 L22 57 C42 57 60 56 77 56 Z" fill="var(--hb-body)"/><path d="M34 44.6 L32.5 57.3 L40 57.2 L41.5 45 Z" fill="var(--hb-band)"/><g class="w2"><path d="M104 46 C100 34 92 24 80 16 C88 26 92 32 94 38 C86 30 80 26 72 24 C82 32 88 38 92 44 Z" fill="var(--hb-body)" opacity=".55"/></g><path d="M74 50 C84 43 106 40 124 41 C132 41.5 137 44 139 48 C134 54 120 58 104 58 C92 58 82 56 74 54 Z" fill="var(--hb-body)"/><path d="M141.5 38 C152 36 165 38.5 176.5 46.5 C178.5 48 177.5 50.5 174.5 49.8 C164 46.8 152 45.6 142 46.6 Z" fill="#FFC72C"/><path d="M142.5 38.6 C147 33 155 29.6 164.5 30.2 C169.5 30.6 173.5 32 173.8 34.6 C170.5 33.4 166.5 33.6 162.5 35 C155.5 36.6 149 38 143.5 40.2 Z" fill="#F08A24"/><circle cx="129" cy="41" r="12.5" fill="var(--hb-head,#FFFFFF)"/><circle cx="130.5" cy="39.5" r="4.4" fill="var(--hb-eye,#0B2A5B)"/><circle cx="130.5" cy="39.5" r="1.9" fill="#FFC72C"/><g class="w1"><path d="M100 46 C96 30 86 16 68 6 L74 14 L62 10 L72 19 L58 17 L72 26 L60 26 L76 33 L66 35 L84 40 C90 43 95 45 100 47 Z" fill="var(--hb-body)"/></g></svg>`;
 const RM_=matchMedia('(prefers-reduced-motion:reduce)').matches, TOUCH_=matchMedia('(hover:none)').matches;
 function ringSVG(frac,size,w,col){const r=(size-w)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac||0));return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${w}" stroke="rgb(var(--ink) / .1)"/><circle class="val" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${w}" stroke="${col}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${c*(1-f)}"/></svg>`}
 function monthFrac(b){const [y,m]=ymParts(b);const st=new Date(`${b}-01T00:00:00+08:00`),dl=endOfDay(`${b}-${CONFIG.HARI_AKHIR}`);return Math.max(0,Math.min(1,(now()-st)/(dl-st)))}
@@ -714,6 +728,80 @@ function enhance(root){
 }
 if(!TOUCH_)document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('.glass.hl-on');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 addEventListener('scroll',()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${max>0?scrollY/max:0})`;$('.nav').classList.toggle('scrolled',scrollY>24)},{passive:true});
+
+
+/* ============ KENYALANG TERBANG (klik logo) ============ */
+let FLYING=false;
+const FEATHER='<svg viewBox="0 0 24 24"><path d="M3 21C6 13 11 6 21 3c-2 6-6 12-14 15z" fill="var(--hb-body)"/><path d="M3 21L16 8" stroke="var(--bg-2)" stroke-width="1.1" stroke-linecap="round"/><path d="M8 16l-2-2M11 13l-2.2-1.8M14 10l-2-1.6" stroke="var(--bg-2)" stroke-width=".8" stroke-linecap="round" opacity=".7"/></svg>';
+function flyHornbill(){
+  const ic=$('#brand .brandsvg'),nav=$('.nav');
+  if(FLYING||!ic||!nav||RM_||!window.requestAnimationFrame) return;
+  FLYING=true;
+  const ir=ic.getBoundingClientRect(),nr=nav.getBoundingClientRect();
+  const SC_END=1.35, BW=76, kpx=ir.width/64;
+  const hx=ir.left+24*kpx, hy=ir.top+33*kpx;                   // icon bird's head centre (mark coords 24,33)
+  const x0=hx-(129-100)*BW/200*SC_END, y0=hy-(41-50)*BW/200*SC_END;   // flying bird head (129,41) sits on it
+  const cx=nr.left+nr.width/2,cy=nr.top+nr.height/2;
+  const rx=nr.width/2+40, ryTop=Math.max(cy-16,nr.height/2-6), ryBot=nr.height/2+46;
+  const b=document.createElement('div');b.className='flybird';b.innerHTML=HORNBILL;document.body.appendChild(b);
+  const w1=$('.w1',b),w2=$('.w2',b);
+  ic.classList.remove('launch','catch');ic.style.setProperty('--ib',1);
+  const ease=t=>-(Math.cos(Math.PI*t)-1)/2;                    // easeInOutSine
+  const sm=t=>t*t*(3-2*t);                                      // smoothstep
+  const ell=th=>{const sn=Math.sin(th);return [cx+rx*Math.cos(th),cy+(sn<0?ryTop:ryBot)*sn]};
+  const c0=Math.max(-.98,Math.min(.98,(x0+46-cx)/rx));
+  const TH0=2*Math.PI-Math.acos(c0), TH1=3*Math.PI;            // take off up-right along the top, lap clockwise, end at the left end
+  // so the bird faces right (like the logo) both when it leaves and when it lands
+  const OUT=.14, IN=.86;
+  function P(u){                                               // u: 0..1 along the whole flight
+    if(u<OUT){const k=sm(u/OUT),e=ell(TH0);return [x0+(e[0]-x0)*k, y0+(e[1]-y0)*k - Math.sin(k*Math.PI)*10]}
+    if(u>IN){const k=sm((u-IN)/(1-IN)),e=ell(TH1);return [e[0]+(x0-e[0])*k, e[1]+(y0-e[1])*k - Math.sin(k*Math.PI)*16]}
+    const th=TH0+(TH1-TH0)*((u-OUT)/(IN-OUT));const p=ell(th);
+    return [p[0], p[1]+(Math.sin(th)>0?Math.sin(th*3)*7:0)];    // gentle undulation on the lower pass
+  }
+  const DUR=5600; let t0=null, prev=null, ang=0, phase=0, lastFeather=0, feathers=0;
+  function feather(x,y){
+    const f=document.createElement('div');f.className='feather';f.innerHTML=FEATHER;document.body.appendChild(f);
+    const dir=Math.random()<.5?-1:1, fall=110+Math.random()*90, sway=24+Math.random()*26, r0=Math.random()*80-40;
+    f.animate([
+      {transform:`translate(${x}px,${y}px) rotate(${r0}deg) scale(.6)`,opacity:0},
+      {transform:`translate(${x+dir*sway}px,${y+fall*.3}px) rotate(${r0+dir*50}deg) scale(1)`,opacity:.95,offset:.18},
+      {transform:`translate(${x-dir*sway*.6}px,${y+fall*.6}px) rotate(${r0-dir*30}deg) scale(1)`,opacity:.8,offset:.55},
+      {transform:`translate(${x+dir*sway*.4}px,${y+fall}px) rotate(${r0+dir*70}deg) scale(.9)`,opacity:0}
+    ],{duration:1900+Math.random()*700,easing:'cubic-bezier(.3,.1,.4,1)'}).onfinish=()=>f.remove();
+  }
+  function frame(now){
+    if(t0==null){t0=now;prev=now}
+    const dt=Math.min(50,now-prev);prev=now;
+    const lin=Math.min(1,(now-t0)/DUR), u=ease(lin);
+    const [x,y]=P(u), [xa,ya]=P(Math.min(1,u+.004)), [xb,yb]=P(Math.max(0,u-.004));
+    const vx=xa-xb, vy=ya-yb, speed=Math.hypot(vx,vy);
+    const sc=u<OUT?SC_END+(1-SC_END)*sm(u/OUT):(u>IN?1+(SC_END-1)*sm((u-IN)/(1-IN)):1);
+    const kOut=sm(Math.min(1,lin/.09)), kIn=sm(Math.min(1,Math.max(0,(lin-.9)/.1)));   // morph windows
+    const ends=Math.min(sm(Math.min(1,lin/.12)),sm(Math.min(1,(1-lin)/.12)));        // 0 at icon, 1 in flight
+    let target=Math.atan2(vy,vx); let d=target-ang; d=Math.atan2(Math.sin(d),Math.cos(d)); ang+=d*Math.min(1,dt/90);   // smooth steering
+    const left=Math.cos(ang)<0;
+    let rot=left?ang-Math.PI:ang;                                // keep the bird upright when flying left
+    rot=Math.atan2(Math.sin(rot),Math.cos(rot)); rot=Math.max(-.6,Math.min(.6,rot))*ends;   // bank in flight, level at the icon
+    const climb=-Math.sin(ang);                                  // >0 when going up
+
+    b.style.transform=`translate(${x}px,${y}px) rotate(${rot}rad) scale(${left?-sc:sc},${sc})`;
+    b.style.opacity=(kOut*(1-kIn)).toFixed(3); ic.style.setProperty('--ib',(1-kOut+kIn).toFixed(3));
+    // wings: beat harder & faster when climbing, glide when diving
+    const freq=climb>.15?.022:(climb<-.25?.006:.014), amp=climb<-.25?.25:(climb>.15?1:.7);
+    phase+=dt*freq; const wv=Math.cos(phase);
+    const fold=.12;                                               // wings tucked against the body at the icon
+    const sy1=1-amp*(.5+.5*wv)*1.5, sy2=1-amp*(.5+.5*Math.cos(phase-.35))*1.3;
+    w1.style.transform=`scaleY(${(fold+(sy1-fold)*ends).toFixed(3)})`; w2.style.transform=`scaleY(${(fold+(sy2-fold)*ends).toFixed(3)})`;
+    // feathers shed on strong downstrokes
+    if(feathers<6&&wv<-.9&&amp>.6&&now-lastFeather>480&&lin>.12&&lin<.88){lastFeather=now;feathers++;feather(x-6,y+4)}
+    if(lin<1) requestAnimationFrame(frame);
+    else{b.remove();ic.style.setProperty('--ib',1);void ic.offsetWidth;ic.classList.add('catch');setTimeout(()=>{ic.classList.remove('catch');FLYING=false},650)}
+  }
+  requestAnimationFrame(frame);
+}
+$('#brand').addEventListener('click',()=>{flyHornbill();const h=location.hash;if(h&&h!=='#utama'&&h!=='#')go('#utama');else{closeForm();window.scrollTo({top:0,behavior:RM_?'auto':'smooth'})}});
+$('#brand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#brand').click()}});
 
 /* ============ SEARCH ============ */
 function searchPTJ(q){
