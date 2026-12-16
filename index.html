@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Status Peruntukan KBK & PKK | JPN Sarawak</title>
-<meta name="claude:search" content="Prototype web tracker for monthly KBK and PKK allocation status at school and district PTJs. PTJs search by code or name, pick a month and record whether funds were received, committed, spent and updated in iGFMAS, with notes and server timestamps. Includes deadline analytics, a points and grade leaderboard, and an allocation disbursement log, in Kementerian Pendidikan blue and yellow, with light and dark modes.">
+<meta name="claude:search" content="Prototype web tracker for monthly KBK and PKK allocation status at school and district PTJs. PTJs search by code or name, pick a month and record whether funds were committed and spent, optionally noting iGFMAS, with notes and server timestamps. Includes deadline analytics, a points and grade leaderboard, and an allocation disbursement log, in Kementerian Pendidikan blue and yellow, with light and dark modes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233C74E6%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%231B3F8F%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230B2A5B%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M9%205.5h9.5l5%205V24a2.5%202.5%200%2001-2.5%202.5H9A2.5%202.5%200%20016.5%2024V8A2.5%202.5%200%20019%205.5z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.96%22/%3E%3Cpath%20d%3D%22M18.5%205.5v3.2a1.8%201.8%200%20001.8%201.8h3.2%22%20fill%3D%22%23C9D8F7%22/%3E%3Crect%20x%3D%229.6%22%20y%3D%2213%22%20width%3D%229%22%20height%3D%221.9%22%20rx%3D%22.95%22%20fill%3D%22%231B3F8F%22%20fill-opacity%3D%22.55%22/%3E%3Crect%20x%3D%229.6%22%20y%3D%2216.8%22%20width%3D%226.4%22%20height%3D%221.9%22%20rx%3D%22.95%22%20fill%3D%22%231B3F8F%22%20fill-opacity%3D%22.35%22/%3E%3Ccircle%20cx%3D%2221.6%22%20cy%3D%2222.2%22%20r%3D%226%22%20fill%3D%22%23FFC72C%22%20stroke%3D%22%230B2A5B%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M18.9%2022.3l1.9%201.9%203.6-3.8%22%20fill%3D%22none%22%20stroke%3D%22%230B2A5B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <meta name="color-scheme" content="light dark">
 <script>try{if(localStorage.getItem("igf_mode")==="dark")document.documentElement.setAttribute("data-mode","dark")}catch(e){}</script>
 <style>
@@ -114,7 +115,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .between{justify-content:space-between}
 .sec{margin-top:var(--space-6)}
 .grid>*{min-width:0}
-@media (max-width:640px){.stage{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card{padding:22px 18px}.facts div{padding:8px 10px;font-size:13.5px}}
+@media (max-width:640px){.stage{gap:6px}.card{padding:22px 18px}.facts div{padding:8px 10px;font-size:13.5px}}
 .sechead{margin-bottom:var(--space-4)}
 .fade{animation:fadeUp .6s var(--spring) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -139,6 +140,7 @@ h1,h2,h3{margin:0;font-weight:700}
 :root[data-mode=dark] .themebtn .i-sun{opacity:1;transform:none}:root[data-mode=dark] .themebtn .i-moon{opacity:0;transform:rotate(90deg) scale(.5)}
 html.tswitch *,html.tswitch *::before,html.tswitch *::after{transition:background-color .45s,color .45s,border-color .45s,fill .45s,stroke .45s!important}
 .appicon{width:30px;height:30px;border-radius:9px;background:var(--grad-icon);box-shadow:var(--shadow-icon);display:grid;place-items:center;color:#FFD54A;font-size:13px;font-weight:800;flex:none}
+.brandicon{width:34px;height:34px;border-radius:10px;padding:2px}.brandicon .brandmark{width:100%;height:100%;display:block;transition:transform .5s var(--spring)}.brand:hover .brandmark{transform:rotate(-6deg) scale(1.06)}
 .appicon.lg{width:52px;height:52px;border-radius:var(--r-icon);font-size:20px}
 .tabbar{display:none}
 @media (max-width:760px){
@@ -198,8 +200,6 @@ textarea.ctl{min-height:84px;resize:vertical}
 .results.show .res:nth-child(2){animation-delay:.03s}.results.show .res:nth-child(3){animation-delay:.06s}.results.show .res:nth-child(4){animation-delay:.09s}.results.show .res:nth-child(5){animation-delay:.12s}.results.show .res:nth-child(n+6){animation-delay:.15s}
 @keyframes resIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .res .appicon{transition:transform .35s var(--spring)}.res:hover .appicon,.res.act .appicon{transform:scale(1.1) rotate(-4deg)}
-.p-belum .dot{animation:pulse 2.2s ease-in-out infinite}
-.p-tiada .dot{box-shadow:0 0 0 0 rgb(var(--crit) / .6);animation:ring 1.8s ease-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgb(var(--crit) / .55)}100%{box-shadow:0 0 0 7px rgb(var(--crit) / 0)}}
 .stack div{flex-grow:0!important}
@@ -239,14 +239,33 @@ tr.link:hover .grade{transform:scale(1.12)}
 .dots i{width:4px;height:4px;border-radius:50%;background:var(--gold)}
 .arcs{right:-90px;top:-90px;width:300px;height:300px}
 .arcs circle{fill:none;stroke:var(--gold)}
-.seal{right:56px;top:50%;width:150px;height:150px;margin-top:-75px}
-.seal svg{width:100%;height:100%;animation:spin 30s linear infinite}
-.seal text{fill:var(--gold-light);font-size:10.5px;font-weight:600;letter-spacing:.2em}
-.seal .core{position:absolute;inset:44px;border-radius:18px;background:var(--grad-gold);box-shadow:var(--shadow-gold);display:grid;place-items:center;color:var(--gold-ink);font-weight:800;font-size:15px;letter-spacing:-.02em}
 @keyframes spin{to{transform:rotate(360deg)}}
 .motifs{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+/* kenyalang (hornbill) */
+:root{--hb-body:#0B2A5B;--hb-band:#FFFFFF;--hb-op:.13}
+:root[data-mode=dark]{--hb-body:#A9C3FF;--hb-band:#07142B;--hb-op:.20}
+.hero>*:not(.motifs):not(.tab-tl):not(.tab-br){position:relative;z-index:1}
+.motifs{z-index:0}
+.hbfly{position:absolute;left:-25%;}
+.hbbob{opacity:var(--hb-op)}
+.hb2 .hbbob{opacity:calc(var(--hb-op) * .7)}
+.hbfly{animation:fly var(--dur) linear infinite;animation-delay:var(--delay);will-change:left}
+.hb1{top:10%;width:clamp(150px,20vw,240px);--dur:26s;--delay:-8s}
+.hb2{top:52%;width:clamp(80px,10vw,130px);--dur:40s;--delay:-24s}
+.hbbob{animation:bob 5s ease-in-out infinite alternate}
+.hb2 .hbbob{animation-duration:6.5s;animation-delay:-2s}
+.hbsvg{display:block;width:100%;height:auto;overflow:visible}
+.hbsvg .w1,.hbsvg .w2{transform-box:view-box;transform-origin:100px 46px;animation:flap 4.2s ease-in-out infinite}
+.hbsvg .w2{transform-origin:102px 45px;animation-delay:.06s}
+.hb2 .hbsvg .w1,.hb2 .hbsvg .w2{animation-duration:5s;animation-delay:-1.3s}
+@keyframes fly{0%{left:38%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:108%;opacity:0}}
+@keyframes bob{0%{transform:translateY(-6px) rotate(-1.5deg)}100%{transform:translateY(8px) rotate(1.5deg)}}
+@keyframes flap{0%,40%,100%{transform:scaleY(1)}8%{transform:scaleY(-.45)}16%{transform:scaleY(1)}24%{transform:scaleY(-.45)}32%{transform:scaleY(1)}}
+@media (max-width:640px){.hb2{display:none}.hb1{top:2%;width:120px}}
+@media (prefers-reduced-motion:reduce){.hbfly{left:62%}.hb2{display:none}}
+
 .hero .search,.hero .row{position:relative;z-index:2}
-@media (max-width:960px){.seal{display:none}}
+@media (max-width:960px){}
 @media (max-width:640px){.dots,.arcs{display:none}.cdwrap{flex-wrap:wrap;gap:10px}.countdown .big{font-size:36px}.search input{padding-right:96px;font-size:16px}}
 .feed .it{transition:transform .35s var(--spring),background .3s;border-radius:12px}
 .feed .it:hover{transform:translateX(4px)}
@@ -271,6 +290,21 @@ mark{background:rgb(var(--goldc) / .28);color:inherit;border-radius:3px;padding:
 /* pills */
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
 .pill .dot{width:8px;height:8px;border-radius:50%}
+.sti{display:inline-grid;place-items:center;width:var(--s);height:var(--s);flex:none;border-radius:50%;position:relative}
+.sti svg{width:100%;height:100%}
+.sti-tepat{background:var(--st-good);color:#fff;box-shadow:0 2px 6px -2px rgb(var(--good) / .7)}
+.sti-lewat{background:var(--st-warn);color:#2A1A00;box-shadow:0 2px 6px -2px rgb(var(--warn) / .7)}
+.sti-tiada{background:var(--st-crit);color:#fff;border-radius:28%;box-shadow:0 0 0 0 rgb(var(--crit) / .55);animation:ring 1.8s ease-out infinite}
+.sti-belum{background:transparent;color:var(--text-3);box-shadow:inset 0 0 0 1.6px var(--st-neutral);animation:pulse 2.2s ease-in-out infinite}
+.sti-na{background:rgb(var(--ink) / .08);color:rgb(var(--ink) / .35)}
+.pill{padding-left:4px}
+.mchip .bars{gap:4px;margin-top:6px}
+.mchip .bars .sti{animation-duration:0s}
+.mchip .bars .sti-tiada{animation:none}
+.legend .sti{vertical-align:-3px;margin-right:6px}
+.legend .sti,.label .sti,.facts .sti{animation:none}
+.facts .sti{vertical-align:-3px;margin-right:4px}
+
 .p-tepat{background:rgb(var(--good) / .15);color:var(--st-good-text);border-color:rgb(var(--good) / .35)}.p-tepat .dot{background:var(--st-good)}
 .p-lewat{background:rgb(var(--warn) / .13);color:var(--warn-fg);border-color:rgb(var(--warn) / .35)}.p-lewat .dot{background:var(--st-warn)}
 .p-tiada{background:rgb(var(--crit) / .16);color:var(--crit-fg);border-color:rgb(var(--crit) / .45)}.p-tiada .dot{background:var(--st-crit)}
@@ -376,7 +410,7 @@ footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--te
 <div class="progress" id="progress"></div>
 
 <nav class="nav glass" aria-label="Navigasi utama">
-  <div class="brand"><div class="appicon">₱</div><span>Status Peruntukan</span></div>
+  <div class="brand"><div class="appicon brandicon"><svg class="brandmark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5.5h9.5l5 5V24a2.5 2.5 0 01-2.5 2.5H9A2.5 2.5 0 016.5 24V8A2.5 2.5 0 019 5.5z" fill="#fff" fill-opacity=".96"/><path d="M18.5 5.5v3.2a1.8 1.8 0 001.8 1.8h3.2" fill="#C9D8F7"/><rect x="9.6" y="13" width="9" height="1.9" rx=".95" fill="#1B3F8F" fill-opacity=".55"/><rect x="9.6" y="16.8" width="6.4" height="1.9" rx=".95" fill="#1B3F8F" fill-opacity=".35"/><circle cx="21.6" cy="22.2" r="6" fill="#FFC72C" stroke="#0B2A5B" stroke-width="1.6"/><path d="M18.9 22.3l1.9 1.9 3.6-3.8" fill="none" stroke="#0B2A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>Status Peruntukan</span></div>
   <div class="navlinks" id="navlinks">
     <div class="navind" id="navind"></div>
     <a href="#utama" data-r="utama">Utama</a>
@@ -525,14 +559,21 @@ function statusOf(kod,jenis,bulan){
   else st = N>dl ? 'tiada' : 'belum';
   if(st==='tiada') late=Math.ceil((N-dl)/DAY);
   let pts=null;
-  if(st==='tepat') pts = latest.igfmas==='Ya'?10:7;
+  if(st==='tepat') pts = 10;
   else if(st==='lewat') pts = late<=7?5:2;
   else if(st==='tiada') pts=0;
   return {st,late,dl,first,latest,list,pts};
 }
 const ST_LABEL={tepat:'Tepat masa',lewat:'Lewat',tiada:'Tidak dikemaskini',belum:'Belum dikemaskini',na:'Belum bermula'};
-const ST_ICON={tepat:'✓',lewat:'!',tiada:'✕',belum:'',na:''};
-function pill(st,extra=''){const cls=st==='na'?'belum':st;return `<span class="pill p-${cls}"><span class="dot"></span>${ST_ICON[st]} ${ST_LABEL[st]}${extra}</span>`}
+const ST_ICON={tepat:'',lewat:'',tiada:'',belum:'',na:''};
+const ST_GLYPH={
+  tepat:'<path d="M6.5 12.5l3.5 3.5 7.5-8" stroke-width="2.8"/>',
+  lewat:'<circle cx="12" cy="12" r="6.2" stroke-width="2"/><path d="M12 8.6V12l2.4 1.6" stroke-width="2.2"/>',
+  tiada:'<path d="M8 8l8 8M16 8l-8 8" stroke-width="2.8"/>',
+  belum:'<circle cx="7.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.5" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  na:'<path d="M8 12h8" stroke-width="2.4"/>'};
+function stIcon(st,size=16,title){return `<span class="sti sti-${st}" style="--s:${size}px"${title?` title="${esc(title)}"`:''} aria-hidden="${title?'false':'true'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ST_GLYPH[st]}</svg></span>`}
+function pill(st,extra=''){const cls=st==='na'?'belum':st;return `<span class="pill p-${cls}">${stIcon(st,16)}${ST_LABEL[st]}${extra}</span>`}
 function scoreOf(kod){
   let pts=0,max=0,c={tepat:0,lewat:0,tiada:0,belum:0};
   monthsOfYear().forEach(b=>{if(b>curYM())return;['KBK','PKK'].forEach(j=>{const s=statusOf(kod,j,b);if(s.st in c)c[s.st]++;if(s.pts!=null){pts+=s.pts;max+=10}})});
@@ -585,7 +626,7 @@ const api = {
 /* ============ UI HELPERS ============ */
 function hud(title,sub){const h=$('#hud');h.innerHTML=`<div class="ck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-weight:700">${esc(title)}</div>${sub?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(sub)}</div>`:''}`;h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),2200)}
 function segmented(id,opts,val){return `<div class="seg" id="${id}" role="tablist">${opts.map(o=>`<button type="button" role="tab" data-v="${o[0]}" class="${o[0]===val?'on':''}" aria-selected="${o[0]===val}">${o[1]}</button>`).join('')}<div class="thumb"></div></div>`}
-function placeThumbs(){ $$('.seg').forEach(s=>{const on=$('button.on',s),t=$('.thumb',s);if(on&&t){t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'}}) }
+function placeThumbs(){ $$('.seg').forEach(s=>{const on=$('button.on',s),t=$('.thumb',s);if(!t)return;t.style.opacity=on?1:0;if(on){t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'}}) }
 function bindSeg(id,cb){const s=$('#'+id);if(!s)return;s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',s).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});placeThumbs();cb(b.dataset.v)})}
 function monthSelect(id,val){const cur=curYM();return `<select class="ctl" id="${id}" aria-label="Pilih bulan">${monthsOfYear().map(b=>`<option value="${b}" ${b===val?'selected':''} ${b>cur?'disabled':''}>${ymLabel(b)}${b===cur?' (semasa)':''}</option>`).join('')}</select>`}
 const tip=$('#tip');
@@ -601,6 +642,7 @@ const norm=s=>String(s||'').toUpperCase().replace(/SEKOLAH MENENGAH KEBANGSAAN/g
 $('#themebtn').addEventListener('click',()=>{const r=document.documentElement,d=r.getAttribute('data-mode')==='dark';r.classList.add('tswitch');if(d)r.removeAttribute('data-mode');else r.setAttribute('data-mode','dark');store.set('igf_mode_x',1);try{localStorage.setItem('igf_mode',d?'light':'dark')}catch(e){}setTimeout(()=>r.classList.remove('tswitch'),500)});
 
 /* ============ MOTION ============ */
+const HORNBILL=`<svg viewBox="0 0 200 100" class="hbsvg" aria-hidden="true"><path d="M76 50 C60 47 42 45 24 44 L22 57 C42 57 60 56 77 56 Z" fill="var(--hb-body)"/><path d="M34 44.6 L32.5 57.3 L40 57.2 L41.5 45 Z" fill="var(--hb-band)"/><g class="w2"><path d="M104 46 C100 34 92 24 80 16 C88 26 92 32 94 38 C86 30 80 26 72 24 C82 32 88 38 92 44 Z" fill="var(--hb-body)" opacity=".55"/></g><path d="M74 50 C84 43 106 40 124 41 C132 41.5 137 44 139 48 C134 54 120 58 104 58 C92 58 82 56 74 54 Z" fill="var(--hb-body)"/><path d="M122 43 C126 36 135 33.5 141.5 36.5 C145 38.5 145 44.5 141 47.5 C135 50 128 49 123 47 Z" fill="var(--hb-body)"/><circle cx="139.5" cy="40.2" r="1.1" fill="var(--hb-band)"/><path d="M141.5 38 C152 36 165 38.5 176.5 46.5 C178.5 48 177.5 50.5 174.5 49.8 C164 46.8 152 45.6 142 46.6 Z" fill="#FFC72C"/><path d="M142.5 38.6 C147 33 155 29.6 164.5 30.2 C169.5 30.6 173.5 32 173.8 34.6 C170.5 33.4 166.5 33.6 162.5 35 C155.5 36.6 149 38 143.5 40.2 Z" fill="#E0701F"/><g class="w1"><path d="M100 46 C96 30 86 16 68 6 L74 14 L62 10 L72 19 L58 17 L72 26 L60 26 L76 33 L66 35 L84 40 C90 43 95 45 100 47 Z" fill="var(--hb-body)"/></g></svg>`;
 const RM_=matchMedia('(prefers-reduced-motion:reduce)').matches, TOUCH_=matchMedia('(hover:none)').matches;
 function ringSVG(frac,size,w,col){const r=(size-w)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac||0));return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${w}" stroke="rgb(var(--ink) / .1)"/><circle class="val" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${w}" stroke="${col}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${c*(1-f)}"/></svg>`}
 function monthFrac(b){const [y,m]=ymParts(b);const st=new Date(`${b}-01T00:00:00+08:00`),dl=endOfDay(`${b}-${CONFIG.HARI_AKHIR}`);return Math.max(0,Math.min(1,(now()-st)/(dl-st)))}
@@ -664,7 +706,7 @@ function go(h){location.hash=h}
 /* ============ AGGREGATES ============ */
 function monthSummary(bulan,jenisF,ppdF){
   const c={tepat:0,lewat:0,tiada:0,belum:0,na:0},igf={ya:0,n:0},rows=[];
-  PTJ.forEach(p=>{ if(ppdF&&p.ppd!==ppdF)return; (jenisF==='SEMUA'?['KBK','PKK']:[jenisF]).forEach(j=>{const s=statusOf(p.kod,j,bulan);c[s.st]++;if(s.latest){igf.n++;if(s.latest.igfmas==='Ya')igf.ya++}rows.push({p,j,s})})});
+  PTJ.forEach(p=>{ if(ppdF&&p.ppd!==ppdF)return; (jenisF==='SEMUA'?['KBK','PKK']:[jenisF]).forEach(j=>{const s=statusOf(p.kod,j,bulan);c[s.st]++;if(s.latest&&(s.latest.igfmas==='Ya'||s.latest.igfmas==='Belum')){igf.n++;if(s.latest.igfmas==='Ya')igf.ya++}rows.push({p,j,s})})});
   const total=rows.length;
   return {c,igf,rows,total};
 }
@@ -684,12 +726,12 @@ function viewUtama(){
     <span class="tab-tl"></span><span class="tab-br"></span>
     <div class="motifs" aria-hidden="true">
       <svg class="motif arcs" viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" stroke-opacity=".4"/><circle cx="150" cy="150" r="108" stroke-opacity=".25" stroke-dasharray="4 6"/><circle cx="150" cy="150" r="76" stroke-opacity=".15"/></svg>
+      <div class="hbfly hb1"><div class="hbbob">${HORNBILL}</div></div><div class="hbfly hb2"><div class="hbbob">${HORNBILL}</div></div>
       <div class="motif dots">${'<i></i>'.repeat(30)}</div>
-      <div class="motif seal"><svg viewBox="0 0 150 150"><defs><path id="sealp" d="M75,75 m-60,0 a60,60 0 1,1 120,0 a60,60 0 1,1 -120,0"/></defs><text><textPath href="#sealp">JPN SARAWAK · KBK · PKK · iGFMAS · TEPAT MASA ·</textPath></text></svg><div class="core">${CONFIG.HARI_AKHIR}hb</div></div>
     </div>
     <div class="eyebrow">JPN Sarawak · Sektor Infrastruktur dan Perolehan</div>
     <h1 class="t1" style="margin-top:12px"><span class="metal-silver">Status Peruntukan</span><br><span class="metal-gold">KBK &amp; PKK</span></h1>
-    <p class="body2" style="max-width:640px;margin:16px 0 0">Kemaskini sama ada peruntukan bulan ini telah <b>diterima</b>, <b>ditanggung</b> dan <b>dibelanjakan</b>, dan sama ada iGFMAS telah dikemaskini. Tarikh akhir: <b>${CONFIG.HARI_AKHIR} haribulan setiap bulan</b>.</p>
+    <p class="body2" style="max-width:640px;margin:16px 0 0">Kemaskini sama ada peruntukan bulan ini telah <b>ditanggung</b> dan <b>dibelanjakan</b>. Tarikh akhir: <b>${CONFIG.HARI_AKHIR} haribulan setiap bulan</b>.</p>
     <div class="search">
       <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="Cari kod PTJ, kod sekolah atau nama PTJ" aria-label="Cari PTJ atau sekolah">
@@ -709,7 +751,7 @@ function viewUtama(){
   <section class="sec">
     <div class="sechead"><h2 class="t2">Cara <span class="metal-gold">kemaskini</span></h2><div class="goldbar"></div></div>
     <div class="grid g3">
-      ${[['Cari PTJ anda','Taip kod PTJ, kod sekolah atau nama. Pilih PTJ daripada senarai.'],['Pilih bulan','Bulan semasa dipilih secara automatik. Tukar bulan jika perlu kemaskini bulan lain.'],['Hantar status','Tandakan diterima, ditanggung, dibelanjakan dan iGFMAS. Tambah catatan jika ada isu.']].map((s,i)=>`<div class="glass card" style="border-radius:var(--r-card)"><div class="row"><div class="stepn">${i+1}</div><h3 class="hl">${s[0]}</h3></div><p class="body2" style="margin:12px 0 0;font-size:14.5px">${s[1]}</p></div>`).join('')}
+      ${[['Cari PTJ anda','Taip kod PTJ, kod sekolah atau nama. Pilih PTJ daripada senarai.'],['Pilih bulan','Bulan semasa dipilih secara automatik. Tukar bulan jika perlu kemaskini bulan lain.'],['Hantar status','Tandakan status tanggungan dan perbelanjaan. Tambah catatan jika ada isu.']].map((s,i)=>`<div class="glass card" style="border-radius:var(--r-card)"><div class="row"><div class="stepn">${i+1}</div><h3 class="hl">${s[0]}</h3></div><p class="body2" style="margin:12px 0 0;font-size:14.5px">${s[1]}</p></div>`).join('')}
     </div>
   </section>
 
@@ -746,14 +788,14 @@ function viewAnalitik(){
   </div>
   <section class="grid g4">
     <div class="glass widget stat"><div class="label">Rekod dijangka</div><div class="v num">${S.total}</div><div class="d">${AN.jenis==='SEMUA'?'PTJ × KBK & PKK':'PTJ'} · ${esc(ymLabel(AN.bulan))}</div></div>
-    <div class="glass widget stat"><div class="label">✓ Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${Math.round(S.c.tepat/T*100)}%</div><div class="d num">${S.c.tepat} rekod</div></div>
-    <div class="glass widget stat"><div class="label">! Lewat · ✕ Tiada</div><div class="v num" style="color:var(--warn-fg)">${S.c.lewat} <span style="color:var(--crit-fg)">· ${S.c.tiada}</span></div><div class="d">${S.c.belum} belum (sebelum tarikh akhir)</div></div>
+    <div class="glass widget stat"><div class="label row" style="gap:6px">${stIcon('tepat',15)}Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${Math.round(S.c.tepat/T*100)}%</div><div class="d num">${S.c.tepat} rekod</div></div>
+    <div class="glass widget stat"><div class="label row" style="gap:6px">${stIcon('lewat',15)}Lewat · ${stIcon('tiada',15)}Tiada</div><div class="v num" style="color:var(--warn-fg)">${S.c.lewat} <span style="color:var(--crit-fg)">· ${S.c.tiada}</span></div><div class="d">${S.c.belum} belum (sebelum tarikh akhir)</div></div>
     <div class="glass widget stat"><div class="label">iGFMAS dikemaskini</div><div class="v num">${S.igf.n?Math.round(S.igf.ya/S.igf.n*100):0}%</div><div class="d num">${S.igf.ya} daripada ${S.igf.n} yang hantar</div></div>
   </section>
   <section class="glass card sec" style="margin-top:var(--space-3)">
     <div class="row between"><h3 class="hl">Pecahan status · ${esc(ymLabel(AN.bulan))}</h3></div>
     <div class="stack" style="margin-top:16px">${segs.map(([k,c])=>S.c[k]?`<div style="--f:${S.c[k]};flex:${S.c[k]} 1 0;background:${c}" data-tip="<b>${ST_LABEL[k]}</b><br>${S.c[k]} rekod (${Math.round(S.c[k]/T*100)}%)"></div>`:'').join('')}</div>
-    <div class="legend" style="margin-top:12px">${segs.map(([k,c])=>`<span><i style="background:${c}"></i>${ST_ICON[k]} ${ST_LABEL[k]} <b class="num">${S.c[k]}</b></span>`).join('')}</div>
+    <div class="legend" style="margin-top:12px">${segs.map(([k,c])=>`<span>${stIcon(k,16)}${ST_LABEL[k]} <b class="num">${S.c[k]}</b></span>`).join('')}</div>
   </section>
   <section class="glass card" style="margin-top:var(--space-3)">
     <div class="row between"><div><h3 class="hl">Peratus tepat masa mengikut bulan</h3><div class="muted" style="font-size:13px;margin-top:2px">Hanya bulan yang tarikh akhirnya telah tamat</div></div>${segmented('anV',[['chart','Carta'],['table','Jadual']],AN.view)}</div>
@@ -819,11 +861,10 @@ function viewPrestasi(){
       <h3 class="hl">Cara mata dikira</h3>
       <p class="muted" style="font-size:13.5px;margin:6px 0 12px">Setiap PTJ dinilai bagi KBK dan PKK setiap bulan, berdasarkan kemaskini <b>pertama</b> untuk bulan tersebut.</p>
       <div class="facts">
-        <div class="k">✓ Tepat masa, iGFMAS sudah dikemaskini</div><div class="v num">10</div>
-        <div class="k">✓ Tepat masa, iGFMAS belum</div><div class="v num">7</div>
-        <div class="k">! Lewat 1 hingga 7 hari</div><div class="v num">5</div>
-        <div class="k">! Lewat lebih 7 hari</div><div class="v num">2</div>
-        <div class="k">✕ Tidak dikemaskini selepas tarikh akhir</div><div class="v num">0</div>
+        <div class="k">${stIcon('tepat',15)} Kemaskini tepat masa</div><div class="v num">10</div>
+        <div class="k">${stIcon('lewat',15)} Lewat 1 hingga 7 hari</div><div class="v num">5</div>
+        <div class="k">${stIcon('lewat',15)} Lewat lebih 7 hari</div><div class="v num">2</div>
+        <div class="k">${stIcon('tiada',15)} Tidak dikemaskini selepas tarikh akhir</div><div class="v num">0</div>
       </div>
       <p class="muted" style="font-size:13px;margin:12px 0 0">Skor = jumlah mata ÷ mata maksimum bagi bulan yang telah dinilai. Gred: A ≥ 90%, B ≥ 75%, C ≥ 60%, D ≥ 40%, E &lt; 40%. Jika peruntukan disalurkan kurang ${CONFIG.HARI_LANJUT} hari sebelum tarikh akhir, tarikh akhir dilanjutkan ${CONFIG.HARI_LANJUT} hari selepas tarikh salur.</p>
     </div>
@@ -870,7 +911,7 @@ function viewPTJ(kod,qb){
   store.set('igf_last',kod);
   PT.bulan = qb || PT.bulan || curYM();
   const sc=scoreOf(kod);
-  const strip=monthsOfYear().map(b=>{const fut=b>curYM();const ks=statusOf(kod,'KBK',b),ps=statusOf(kod,'PKK',b);return `<div class="mchip ${b===PT.bulan?'on':''} ${fut?'fut':''}" data-b="${b}" ${fut?'aria-disabled="true"':''} data-tip="<b>${ymLabel(b)}</b><br>KBK: ${ST_LABEL[ks.st]}<br>PKK: ${ST_LABEL[ps.st]}"><div class="m">${BLS[+b.slice(5)-1]}</div><div class="bars"><i class="b-${fut?'na':ks.st}"></i><i class="b-${fut?'na':ps.st}"></i></div></div>`}).join('');
+  const strip=monthsOfYear().map(b=>{const fut=b>curYM();const ks=statusOf(kod,'KBK',b),ps=statusOf(kod,'PKK',b);return `<div class="mchip ${b===PT.bulan?'on':''} ${fut?'fut':''}" data-b="${b}" ${fut?'aria-disabled="true"':''} data-tip="<b>${ymLabel(b)}</b><br>KBK: ${ST_LABEL[ks.st]}<br>PKK: ${ST_LABEL[ps.st]}"><div class="m">${BLS[+b.slice(5)-1]}</div><div class="bars">${fut?stIcon('na',15)+stIcon('na',15):stIcon(ks.st,15)+stIcon(ps.st,15)}</div></div>`}).join('');
   return `${demoBanner()}
   <a href="#utama" class="btn btn-glass btn-sm" style="margin-bottom:14px">← Cari PTJ lain</a>
   <section class="glass card fade" style="border-radius:var(--r-hero)">
@@ -883,7 +924,7 @@ function viewPTJ(kod,qb){
       </div>
       <div style="text-align:center;flex:none"><div class="ring">${ringSVG((sc.pct||0)/100,96,7,sc.grade==='A'?'var(--st-good)':sc.grade==='E'?'var(--st-crit)':sc.grade==='D'?'var(--st-serious)':'url(#gg)')}${gradeBadge(sc.grade,true)}</div><div class="num" style="font-weight:700;margin-top:6px">${sc.pct==null?'—':Math.round(sc.pct)+'%'}</div><div class="muted" style="font-size:12px">${GRADE_TXT[sc.grade]}</div></div>
     </div>
-    <div style="margin-top:22px"><div class="row between" style="margin-bottom:8px"><span class="label">Pilih bulan ${CONFIG.TAHUN}</span><span class="legend" style="font-size:12px"><span><i class="b-tepat"></i>Tepat</span><span><i class="b-lewat"></i>Lewat</span><span><i class="b-tiada"></i>Tiada</span><span><i class="b-belum"></i>Belum</span></span></div><div class="months" id="mstrip">${strip}</div><div class="muted" style="font-size:12px;margin-top:6px">Bar kiri: KBK · Bar kanan: PKK</div></div>
+    <div style="margin-top:22px"><div class="row between" style="margin-bottom:8px"><span class="label">Pilih bulan ${CONFIG.TAHUN}</span><span class="legend" style="font-size:12px">${['tepat','lewat','tiada','belum'].map(k=>`<span>${stIcon(k,14)}${({tepat:'Tepat',lewat:'Lewat',tiada:'Tiada',belum:'Belum'})[k]}</span>`).join('')}</span></div><div class="months" id="mstrip">${strip}</div><div class="muted" style="font-size:12px;margin-top:6px">Ikon kiri: KBK · Ikon kanan: PKK</div></div>
   </section>
   <div class="row between" style="margin:var(--space-5) 0 var(--space-3)"><h2 class="t2"><span class="metal-silver">${esc(ymLabel(PT.bulan))}</span></h2>${PT.bulan===curYM()?'<span class="pill p-goldchip">Bulan semasa</span>':''}</div>
   <section class="grid g2">${['KBK','PKK'].map(j=>jenisCard(p,j,PT.bulan)).join('')}</section>
@@ -899,7 +940,7 @@ function jenisCard(p,j,b){
     <div class="row between"><div class="row"><div class="appicon">${j[0]}</div><div><h3 class="hl">${j}</h3><div class="muted" style="font-size:12.5px">${JENIS[j]}</div></div></div>${pill(s.st,s.st==='lewat'||s.st==='tiada'?` · ${s.late} hari`:'')}</div>
     <div class="label" style="margin-top:18px;margin-bottom:8px">Penyaluran daripada JPN</div>
     ${sal.length?`<div class="facts">${sal.map(x=>`<div class="k">${fD(x.tarikh)} · <span class="num" style="font-size:12.5px">${esc(x.rujukan)}</span></div><div class="v num">${fmtRM(x.amaun)}</div>`).join('')}</div>`:`<div class="facts"><div class="k">Tiada penyaluran direkodkan</div><div class="v">—</div></div>`}
-    <div class="stage">${stg('Diterima',L?.terima)}${stg('Ditanggung',L?.tanggung)}${stg('Dibelanjakan',L?.belanja)}${stg('iGFMAS',L?(L.igfmas==='Ya'?'Sudah':'Belum'):null)}</div>
+    <div class="stage">${stg('Ditanggung',L?.tanggung)}${stg('Dibelanjakan',L?.belanja)}${stg('iGFMAS',L?(L.igfmas==='Ya'?'Sudah':L.igfmas==='Belum'?'Belum':null):null)}</div>
     <div class="facts">
       <div class="k">Tarikh akhir</div><div class="v num">${fD(s.dl)}${s.dl.extended?' <span class="pill p-info" style="font-size:11px">dilanjutkan</span>':''}</div>
       <div class="k">Kemaskini pertama</div><div class="v num">${s.first?fDT(s.first.ts):'—'}</div>
@@ -914,7 +955,7 @@ function jenisCard(p,j,b){
 function historyHTML(kod,b){
   const items=[];
   ['KBK','PKK'].forEach(j=>{salurOf(kod,j,b).forEach(s=>items.push({t:s.tarikh+'T08:00:00+08:00',h:`<span class="pill p-goldchip">JPN</span> Peruntukan ${j} disalurkan <b class="num">${fmtRM(s.amaun)}</b>`,d:fD(s.tarikh)+' · '+esc(s.rujukan)}));
-    (IDX[kod+'|'+j+'|'+b]||[]).forEach((u,i)=>items.push({t:u.ts,h:`<span class="pill ${j==='KBK'?'p-info':'p-goldchip'}">${j}</span> ${i===0?'Kemaskini pertama':'Pindaan'} oleh ${esc(u.nama)}`,d:fDT(u.ts)+` · Terima: ${u.terima} · Tanggung: ${u.tanggung} · Belanja: ${u.belanja} · iGFMAS: ${u.igfmas==='Ya'?'Sudah':'Belum'}`,n:u.catatan?`<b>${esc(u.isu||'Catatan')}:</b> ${esc(u.catatan)}`:''}))});
+    (IDX[kod+'|'+j+'|'+b]||[]).forEach((u,i)=>items.push({t:u.ts,h:`<span class="pill ${j==='KBK'?'p-info':'p-goldchip'}">${j}</span> ${i===0?'Kemaskini pertama':'Pindaan'} oleh ${esc(u.nama)}`,d:fDT(u.ts)+` · Tanggung: ${u.tanggung} · Belanja: ${u.belanja}${u.igfmas==='Ya'?' · iGFMAS: Sudah':u.igfmas==='Belum'?' · iGFMAS: Belum':''}`,n:u.catatan?`<b>${esc(u.isu||'Catatan')}:</b> ${esc(u.catatan)}`:''}))});
   items.sort((a,b)=>new Date(b.t)-new Date(a.t));
   return items.map(i=>`<div class="tli"><div>${i.h}</div><div class="muted num" style="font-size:13px;margin-top:3px">${i.d}</div>${i.n?`<div class="note">${i.n}</div>`:''}</div>`).join('')||'<div class="muted">Tiada aktiviti untuk bulan ini.</div>';
 }
@@ -930,13 +971,11 @@ function openForm(kod,j,b){
     <div class="row" style="margin-top:10px">${monthSelect('fB',b)} <span class="muted" style="font-size:13px">Tarikh akhir ${fD(deadlineFor(kod,j,b))}</span></div>
     ${sal.length?`<div class="note" style="margin-top:12px">JPN telah menyalurkan <b class="num">${fmtRM(salAmt)}</b> pada ${sal.map(x=>fD(x.tarikh)).join(', ')}.</div>`:`<div class="note" style="margin-top:12px">Tiada penyaluran JPN direkodkan untuk bulan ini. Anda masih perlu kemaskini status.</div>`}
     <div class="fgroup glass widget" style="padding:6px 18px">
-      <div class="qrow"><div><div class="q">1. Peruntukan diterima?</div><div class="sub">Waran/peruntukan kelihatan dalam iGFMAS</div></div>${yn('terima',['Ya','Belum'],L.terima||(sal.length?'Ya':'Belum'))}
-        <div class="inl" data-for="terima"><div><label>Tarikh terima</label><input class="ctl" type="date" name="tarikhTerima" value="${L.tarikhTerima||sal[0]?.tarikh||''}"></div><div><label>Amaun diterima (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunTerima" value="${L.amaunTerima??(salAmt||'')}"></div></div></div>
-      <div class="qrow"><div><div class="q">2. Peruntukan ditanggung?</div><div class="sub">Pesanan tempatan / ITPK telah dibuat</div></div>${yn('tanggung',['Ya','Sebahagian','Belum'],L.tanggung||'Belum')}
+      <div class="qrow"><div><div class="q">1. Peruntukan ditanggung?</div><div class="sub">Pesanan tempatan / ITPK telah dibuat</div></div>${yn('tanggung',['Ya','Sebahagian','Belum'],L.tanggung||'Belum')}
         <div class="inl" data-for="tanggung"><div><label>Amaun tanggungan (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunTanggung" value="${L.amaunTanggung??''}"></div><div></div></div></div>
-      <div class="qrow"><div><div class="q">3. Peruntukan dibelanjakan?</div><div class="sub">Bayaran kepada kontraktor telah dibuat</div></div>${yn('belanja',['Ya','Sebahagian','Belum'],L.belanja||'Belum')}
+      <div class="qrow"><div><div class="q">2. Peruntukan dibelanjakan?</div><div class="sub">Bayaran kepada kontraktor telah dibuat</div></div>${yn('belanja',['Ya','Sebahagian','Belum'],L.belanja||'Belum')}
         <div class="inl" data-for="belanja"><div><label>Amaun dibelanjakan (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaunBelanja" value="${L.amaunBelanja??''}"></div><div><label>Tarikh bayaran</label><input class="ctl" type="date" name="tarikhBayar" value="${L.tarikhBayar||''}"></div></div></div>
-      <div class="qrow"><div><div class="q">4. iGFMAS telah dikemaskini?</div><div class="sub">Status tanggungan dan bayaran dalam iGFMAS sepadan</div></div>${yn('igfmas',['Ya','Belum'],L.igfmas||'Belum')}</div>
+      <div class="qrow"><div><div class="q">3. iGFMAS telah dikemaskini? <span class="pill p-belum" style="font-size:11px;padding:1px 8px;vertical-align:2px">Pilihan</span></div><div class="sub">Boleh dibiarkan kosong. Tekan sekali lagi untuk batalkan pilihan.</div></div>${yn('igfmas',['Ya','Belum'],L.igfmas==='Ya'||L.igfmas==='Belum'?L.igfmas:'')}</div>
     </div>
     <div id="warn" class="note hidden" style="border-color:rgb(var(--warn) / .45);background:rgb(var(--warn) / .1)"></div>
     <div class="fgroup"><span class="label">Catatan isu (jika ada)</span>
@@ -951,19 +990,18 @@ function openForm(kod,j,b){
   requestAnimationFrame(placeThumbs);
   const fm=$('#fm');
   const val=n=>$(`.seg[data-name="${n}"] button.on`,fm)?.dataset.v;
-  const sync=()=>{['terima','tanggung','belanja'].forEach(n=>{const el=$(`[data-for="${n}"]`,fm);el.classList.toggle('hidden',val(n)==='Belum')});
-    const a=+fm.amaunTerima.value||0,t=+fm.amaunTanggung.value||0,bl=+fm.amaunBelanja.value||0, w=[];
+  const sync=()=>{['tanggung','belanja'].forEach(n=>{const el=$(`[data-for="${n}"]`,fm);el.classList.toggle('hidden',val(n)==='Belum')});
+    const a=salAmt||0,t=+fm.amaunTanggung.value||0,bl=+fm.amaunBelanja.value||0, w=[];
     if(val('belanja')!=='Belum'&&val('tanggung')==='Belum') w.push('Belanja ditanda tetapi tanggungan belum. Sila semak.');
-    if(val('terima')==='Ya'&&a&&bl>a*1.001) w.push('Amaun dibelanjakan melebihi amaun diterima bulan ini. Jika ia termasuk baki awal, nyatakan dalam catatan.');
-    if(val('igfmas')==='Belum'&&!fm.catatan.value.trim()) w.push('iGFMAS belum dikemaskini. Nyatakan sebab dalam catatan supaya JPN boleh membantu.');
+    if(a&&bl>a*1.001) w.push('Amaun dibelanjakan melebihi amaun yang disalurkan JPN bulan ini. Jika ia termasuk baki awal, nyatakan dalam catatan.');
     const W=$('#warn');W.classList.toggle('hidden',!w.length);W.innerHTML=w.map(x=>'! '+esc(x)).join('<br>');};
-  $$('.seg',fm).forEach(s=>s.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!s.dataset.name)return;$$('button',s).forEach(x=>x.classList.toggle('on',x===bt));placeThumbs();sync()}));
+  $$('.seg',fm).forEach(s=>s.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!s.dataset.name)return;const off=s.dataset.name==='igfmas'&&bt.classList.contains('on');$$('button',s).forEach(x=>x.classList.toggle('on',x===bt&&!off));placeThumbs();sync()}));
   fm.addEventListener('input',sync); sync();
   $('#fB').addEventListener('change',e=>openForm(kod,j,e.target.value));
   fm.addEventListener('submit',async e=>{e.preventDefault();
     if(!fm.nama.value.trim()||!fm.tel.value.trim()){(fm.nama.value.trim()?fm.tel:fm.nama).focus();hud('Lengkapkan nama dan telefon');return}
     if(p.needPin&&!fm.pin.value.trim()){fm.pin.focus();hud('Masukkan PIN PTJ');return}
-    const rec={bulan:$('#fB').value,kod,jenis:j,terima:val('terima'),tarikhTerima:fm.tarikhTerima.value,amaunTerima:+fm.amaunTerima.value||0,tanggung:val('tanggung'),amaunTanggung:+fm.amaunTanggung.value||0,belanja:val('belanja'),amaunBelanja:+fm.amaunBelanja.value||0,tarikhBayar:fm.tarikhBayar.value,igfmas:val('igfmas'),isu:fm.isu.value,catatan:fm.catatan.value.trim(),nama:fm.nama.value.trim(),tel:fm.tel.value.trim()};
+    const rec={bulan:$('#fB').value,kod,jenis:j,terima:'',tarikhTerima:'',amaunTerima:0,tanggung:val('tanggung'),amaunTanggung:+fm.amaunTanggung.value||0,belanja:val('belanja'),amaunBelanja:+fm.amaunBelanja.value||0,tarikhBayar:fm.tarikhBayar.value,igfmas:val('igfmas')||'',isu:fm.isu.value,catatan:fm.catatan.value.trim(),nama:fm.nama.value.trim(),tel:fm.tel.value.trim()};
     store.set('igf_nama',rec.nama);store.set('igf_tel',rec.tel);
     if(p.needPin){rec.pin=fm.pin.value.trim();const pins=store.get('igf_pin',{})||{};if(fm.ingatPin.checked)pins[kod]=rec.pin;else delete pins[kod];store.set('igf_pin',pins)}
     const bt=$('#fmGo');bt.disabled=true;bt.textContent='Menghantar…';
@@ -1066,7 +1104,7 @@ function render(top){
     $('#anB').onchange=e=>{AN.bulan=e.target.value;render()};$('#anP').onchange=e=>{AN.ppd=e.target.value;render()};
     bindSeg('anJ',v=>{AN.jenis=v;render()});bindSeg('anV',v=>{AN.view=v;$('#trend').innerHTML=v==='chart'?trendChart():trendTable();$$('#trend .trendline').forEach(p=>{try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});bindTrend()});bindTrend();
     const off=monthSummary(AN.bulan,AN.jenis,AN.ppd).rows.filter(x=>x.s.st==='lewat'||x.s.st==='tiada');
-    $('#cpWA').onclick=()=>{const t=`*PERINGATAN: KEMASKINI STATUS PERUNTUKAN ${AN.jenis==='SEMUA'?'KBK & PKK':AN.jenis}*\nBulan: ${ymLabel(AN.bulan)}\nTarikh akhir: ${CONFIG.HARI_AKHIR} ${BLN[+AN.bulan.slice(5)-1]}\n\nPTJ berikut belum/lewat mengemaskini status penerimaan, tanggungan dan perbelanjaan serta iGFMAS:\n${off.filter(x=>x.s.st==='tiada').map((x,i)=>`${i+1}. ${x.p.nama} (${x.j})`).join('\n')||'Tiada'}\n\nMohon kemaskini dengan segera di laman Status Peruntukan. Terima kasih.`;copyText(t)};
+    $('#cpWA').onclick=()=>{const t=`*PERINGATAN: KEMASKINI STATUS PERUNTUKAN ${AN.jenis==='SEMUA'?'KBK & PKK':AN.jenis}*\nBulan: ${ymLabel(AN.bulan)}\nTarikh akhir: ${CONFIG.HARI_AKHIR} ${BLN[+AN.bulan.slice(5)-1]}\n\nPTJ berikut belum/lewat mengemaskini status tanggungan dan perbelanjaan peruntukan:\n${off.filter(x=>x.s.st==='tiada').map((x,i)=>`${i+1}. ${x.p.nama} (${x.j})`).join('\n')||'Tiada'}\n\nMohon kemaskini dengan segera di laman Status Peruntukan. Terima kasih.`;copyText(t)};
     $('#csvOff').onclick=()=>downloadCSV(`PTJ_lewat_${AN.bulan}.csv`,[['Kod PTJ','Nama PTJ','PPD','Jenis','Status','Hari','Kemaskini pertama']].concat(off.map(x=>[x.p.kod,x.p.nama,x.p.ppd,x.j,ST_LABEL[x.s.st],x.s.late,x.s.first?fDT(x.s.first.ts):''])));
   }
   if(r==='prestasi'){
