@@ -124,8 +124,15 @@ h1,h2,h3{margin:0;font-weight:700}
 .navlinks{position:relative;display:flex;gap:2px}
 .navlinks a{position:relative;z-index:1;padding:8px 14px;border-radius:999px;color:var(--text-2);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
 .navlinks a.on{color:var(--gold-ink)}
-.navind{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--grad-gold);box-shadow:var(--shadow-gold);transition:left .45s var(--spring),width .45s var(--spring)}
-.themebtn{appearance:none;border:0;cursor:pointer;width:38px;height:38px;border-radius:999px;display:grid;place-items:center;margin-left:4px;color:var(--text-1);background:rgb(var(--ink) / .06);transition:transform .45s var(--spring),background .3s}
+.navind{position:absolute;top:0;bottom:0;transition:opacity .3s;border-radius:999px;background:var(--grad-gold);box-shadow:var(--shadow-gold);transition:left .45s var(--spring),width .45s var(--spring)}
+.navtools{display:flex;gap:4px;margin-left:4px}
+#adminbtn{position:relative}#adminbtn.cur{background:var(--grad-gold);color:var(--gold-ink);box-shadow:var(--shadow-gold)}#adminbtn svg{transition:transform .6s var(--spring)}#adminbtn:hover svg{transform:rotate(60deg)}
+#adminbtn .adot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--grad-gold);box-shadow:0 0 0 2px var(--bg-2);opacity:0;transform:scale(0);transition:transform .4s var(--spring),opacity .3s}
+:root.admin-on #adminbtn .adot{opacity:1;transform:none}
+.lockcard{max-width:460px;margin:40px auto 0;text-align:center}
+.lockicon{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;background:var(--grad-icon);box-shadow:var(--shadow-icon);display:grid;place-items:center;color:#FFD54A}
+.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.themebtn{appearance:none;border:0;cursor:pointer;width:38px;height:38px;border-radius:999px;display:grid;place-items:center;color:var(--text-1);background:rgb(var(--ink) / .06);transition:transform .45s var(--spring),background .3s}
 .themebtn:hover{background:rgb(var(--ink) / .12)}.themebtn:active{transform:scale(.9) rotate(-20deg)}
 .themebtn svg{width:19px;height:19px;grid-area:1/1;transition:transform .5s var(--spring),opacity .3s}
 .themebtn .i-sun{opacity:0;transform:rotate(-90deg) scale(.5)}
@@ -376,16 +383,14 @@ footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--te
     <a href="#analitik" data-r="analitik">Analitik</a>
     <a href="#prestasi" data-r="prestasi">Prestasi</a>
     <a href="#penyaluran" data-r="penyaluran">Penyaluran</a>
-    <a href="#admin" data-r="admin">Admin</a>
   </div>
-  <button class="themebtn" id="themebtn" type="button" aria-label="Tukar mod gelap/cerah" title="Tukar mod gelap/cerah"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+  <div class="navtools"><button class="themebtn" id="themebtn" type="button" aria-label="Tukar mod gelap/cerah" title="Tukar mod gelap/cerah"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><button class="themebtn" id="adminbtn" type="button" aria-label="Tetapan admin" title="Tetapan admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><i class="adot"></i></button></div>
 </nav>
 <nav class="tabbar glass" aria-label="Navigasi">
   <a href="#utama" data-r="utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Utama</a>
   <a href="#analitik" data-r="analitik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analitik</a>
   <a href="#prestasi" data-r="prestasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>Prestasi</a>
   <a href="#penyaluran" data-r="penyaluran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Penyaluran</a>
-  <a href="#admin" data-r="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Admin</a>
 </nav>
 
 <main class="wrap" id="app"><div class="glass card" style="border-radius:var(--r-hero);padding:40px"><div class="skel" style="height:14px;width:260px"></div><div class="skel" style="height:56px;width:70%;margin-top:18px"></div><div class="skel" style="height:56px;width:45%;margin-top:10px"></div><div class="skel" style="height:58px;width:100%;margin-top:30px;border-radius:999px"></div></div><div class="grid g4" style="margin-top:14px"><div class="glass widget"><div class="skel" style="height:80px"></div></div><div class="glass widget"><div class="skel" style="height:80px"></div></div><div class="glass widget"><div class="skel" style="height:80px"></div></div><div class="glass widget"><div class="skel" style="height:80px"></div></div></div><p class="muted" style="text-align:center;margin-top:20px">Memuatkan data peruntukan…</p></main>
@@ -561,7 +566,20 @@ const api = {
     if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); list.forEach((s,i)=>{s.id='S'+Date.now()+i;DB.salur.push(s)}); store.set('igf_demo_v1',DB); return list; }
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'salur',key,list})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.salur.push(...j.list); return j.list;
   },
-  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); }
+  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); },
+  async auth(key){
+    if(!key) return false;
+    if(DEMO) return key==='admin123';
+    const post=b=>fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+    let j=await post({action:'auth',key});
+    if(j.ok) return true;
+    if(j.error==='Tindakan tidak dikenali'){ // backend lama: semak melalui salur kosong
+      j=await post({action:'salur',key,list:[]});
+      if(j.error==='Tiada data') return true;
+    }
+    if(j.error&&/belum ditetapkan/.test(j.error)) throw new Error(j.error);
+    return false;
+  }
 };
 
 /* ============ UI HELPERS ============ */
@@ -959,9 +977,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 (()=>{let y0=null;const sh=$('#sheet');sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>0)sh.style.transform=`translate(-50%,${e.touches[0].clientY-y0}px)`},{passive:true});sh.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;sh.style.transform='';y0=null;if(d>120)closeForm()})})();
 
 /* ============ ADMIN ============ */
+const adminKey={get(){try{return sessionStorage.getItem('igf_ak')||''}catch(e){return adminKey._m||''}},set(k){adminKey._m=k;try{k?sessionStorage.setItem('igf_ak',k):sessionStorage.removeItem('igf_ak')}catch(e){}document.documentElement.classList.toggle('admin-on',!!k)}};
+document.documentElement.classList.toggle('admin-on',!!adminKey.get());
+$('#adminbtn').addEventListener('click',()=>{ if(location.hash==='#admin') render(); else go('#admin'); });
+function viewLock(){
+  return `<section class="glass card lockcard"><span class="tab-tl"></span>
+    <div class="lockicon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/></svg></div>
+    <div class="eyebrow">Akses terhad</div><h1 class="t2" style="margin-top:6px">Paparan <span class="metal-gold">admin</span></h1>
+    <p class="muted" style="font-size:14px;margin:8px 0 18px">Untuk pegawai JPN sahaja. Masukkan kunci admin untuk merekod penyaluran.</p>
+    <form id="lockf" autocomplete="off"><input class="ctl" type="password" id="lockk" placeholder="${DEMO?'Demo: admin123':'Kunci admin'}" aria-label="Kunci admin" style="text-align:center;font-size:16px;padding:12px">
+    <div class="row" style="justify-content:center;margin-top:14px"><a href="#utama" class="btn btn-glass">Batal</a><button class="btn btn-gold" id="lockgo">Buka</button></div>
+    <div id="lockmsg" class="muted" style="font-size:13px;margin-top:10px;min-height:18px"></div></form>
+  </section>`;
+}
+function bindLock(){
+  const f=$('#lockf');if(!f)return;setTimeout(()=>$('#lockk')?.focus(),300);
+  f.addEventListener('submit',async e=>{e.preventDefault();const k=$('#lockk').value.trim();if(!k)return;const b=$('#lockgo');b.disabled=true;b.textContent='Menyemak…';
+    try{const ok=await api.auth(k);if(ok){adminKey.set(k);hud('Akses admin dibuka','Sah untuk tab ini sahaja');render(true)}else{$('#lockmsg').textContent='Kunci admin tidak sah.';const c=$('.lockcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');$('#lockk').select()}}
+    catch(err){$('#lockmsg').textContent=err.message}
+    b.disabled=false;b.textContent='Buka'});
+}
 function viewAdmin(){
+  if(!adminKey.get()) return viewLock();
   return `${demoBanner()}
-  <div class="sechead"><div class="eyebrow">Untuk pegawai JPN</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Rekod</span> <span class="metal-gold">penyaluran</span></h1><div class="goldbar"></div></div>
+  <div class="sechead row between" style="align-items:flex-end"><div><div class="eyebrow">Untuk pegawai JPN</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Rekod</span> <span class="metal-gold">penyaluran</span></h1><div class="goldbar"></div></div><button class="btn btn-glass btn-sm" id="logout">Kunci semula</button></div>
   <section class="grid g2">
     <div class="glass card">
       <h3 class="hl">Tambah satu penyaluran</h3>
@@ -969,7 +1008,7 @@ function viewAdmin(){
         <div class="fgroup" style="margin-top:6px"><span class="label">PTJ</span><input class="ctl" list="ptjlist" name="ptj" placeholder="Taip kod PTJ atau nama" required><datalist id="ptjlist">${PTJ.map(p=>`<option value="${p.kod} · ${esc(p.nama)}">`).join('')}</datalist></div>
         <div class="inl"><div><label>Jenis</label><select class="ctl" name="jenis" style="width:100%"><option>KBK</option><option>PKK</option></select></div><div><label>Bulan</label>${monthSelect('sB',curYM())}</div></div>
         <div class="inl"><div><label>Tarikh salur</label><input class="ctl" type="date" name="tarikh" value="${toISOday(now())}" required></div><div><label>Amaun (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaun" required></div></div>
-        <div class="inl"><div><label>No. rujukan / waran</label><input class="ctl" name="rujukan"></div><div><label>Kunci admin</label><input class="ctl" type="password" name="key" placeholder="${DEMO?'Demo: admin123':''}" required></div></div>
+        <div class="inl"><div><label>No. rujukan / waran</label><input class="ctl" name="rujukan"></div><div></div></div>
         <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold">Simpan penyaluran</button></div>
       </form>
     </div>
@@ -978,7 +1017,7 @@ function viewAdmin(){
       <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Satu baris setiap penyaluran, dipisahkan tab (salin terus dari Excel): <b>Kod PTJ · Jenis · Bulan (YYYY-MM) · Tarikh salur (YYYY-MM-DD) · Amaun · Rujukan</b></p>
       <textarea class="ctl num" id="bulk" style="min-height:150px" placeholder="41602001	KBK	2027-04	2027-04-12	653882.28	JPNS/KBK/04/112"></textarea>
       <div id="bulkPrev" class="muted" style="font-size:13px;margin-top:8px"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px"><input class="ctl" type="password" id="bulkKey" placeholder="Kunci admin" style="width:170px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
     </div>
   </section>
   <section class="glass card" style="margin-top:var(--space-3)">
@@ -997,10 +1036,11 @@ function bindAdmin(){
   const f=$('#fs1');if(!f)return;
   f.addEventListener('submit',async e=>{e.preventDefault();const kod=f.ptj.value.split(' ')[0].trim();if(!ptjBy[kod]){hud('PTJ tidak sah','Pilih daripada senarai');return}
     if(!(+f.amaun.value>0)){hud('Masukkan amaun');return}
-    try{await api.addSalur([{kod,jenis:f.jenis.value,bulan:$('#sB').value,tarikh:f.tarikh.value,amaun:+f.amaun.value,rujukan:f.rujukan.value,catatan:''}],f.key.value);hud('Penyaluran disimpan',ptjBy[kod].nama);f.reset()}catch(err){hud('Gagal',err.message)}});
+    try{await api.addSalur([{kod,jenis:f.jenis.value,bulan:$('#sB').value,tarikh:f.tarikh.value,amaun:+f.amaun.value,rujukan:f.rujukan.value,catatan:''}],adminKey.get());hud('Penyaluran disimpan',ptjBy[kod].nama);f.reset()}catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});
   const parse=()=>{const rows=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const c=l.split(/\t|,/).map(x=>x.trim());const r={kod:c[0],jenis:(c[1]||'').toUpperCase(),bulan:c[2],tarikh:c[3],amaun:+String(c[4]||'').replace(/[^0-9.]/g,''),rujukan:c[5]||'',catatan:''};const err=[];if(!ptjBy[r.kod])err.push('kod PTJ');if(!['KBK','PKK'].includes(r.jenis))err.push('jenis');if(!/^\d{4}-\d{2}$/.test(r.bulan||''))err.push('bulan');if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh||''))err.push('tarikh');if(!(r.amaun>0))err.push('amaun');return {r,err,i:i+1}});return rows};
   $('#bulk').addEventListener('input',()=>{const rs=parse();const bad=rs.filter(x=>x.err.length);$('#bulkPrev').innerHTML=rs.length?`${rs.length-bad.length} baris sah${bad.length?` · <span style="color:var(--crit-fg)">${bad.length} ralat: ${bad.slice(0,5).map(b=>'baris '+b.i+' ('+b.err.join(', ')+')').join('; ')}</span>`:''}`:''});
-  $('#bulkGo').addEventListener('click',async()=>{const rs=parse();if(!rs.length)return;if(rs.some(x=>x.err.length)){hud('Betulkan ralat dahulu');return}try{await api.addSalur(rs.map(x=>x.r),$('#bulkKey').value);hud(rs.length+' penyaluran disimpan');$('#bulk').value='';$('#bulkPrev').textContent=''}catch(err){hud('Gagal',err.message)}});
+  $('#logout').addEventListener('click',()=>{adminKey.set('');hud('Paparan admin dikunci');go('#utama')});
+  $('#bulkGo').addEventListener('click',async()=>{const rs=parse();if(!rs.length)return;if(rs.some(x=>x.err.length)){hud('Betulkan ralat dahulu');return}try{await api.addSalur(rs.map(x=>x.r),adminKey.get());hud(rs.length+' penyaluran disimpan');$('#bulk').value='';$('#bulkPrev').textContent=''}catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});
   $('#resetDemo')?.addEventListener('click',()=>{api.reset();indexUpdates();hud('Data contoh dijana semula')});
 }
 
@@ -1018,7 +1058,8 @@ function render(top){
   $('#app').innerHTML=html+`<footer>Jabatan Pendidikan Negeri Sarawak · Kementerian Pendidikan<br>Sektor Infrastruktur dan Perolehan${LOADED_AT?`<br><span class="num">Data dimuatkan ${fDT(LOADED_AT)}</span> · <a href="javascript:void 0" id="reload">Muat semula</a>`:''}</footer>`;
   $('#reload')?.addEventListener('click',reload);
   $$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===route));
-  const on=$('#navlinks a.on'),ind=$('#navind');if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
+  const on=$('#navlinks a.on'),ind=$('#navind');ind.style.opacity=on?1:0;if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
+  $('#adminbtn').classList.toggle('cur',r==='admin');
   placeThumbs();bindTips($('#app'));enhance();
   if(route==='utama'&&r!=='ptj')bindSearch();
   if(r==='analitik'){
@@ -1037,7 +1078,7 @@ function render(top){
   if(r==='penyaluran'){$('#pyB').onchange=e=>{PY.bulan=e.target.value;render()};bindSeg('pyJ',v=>{PY.jenis=v;render()});
     $('#csvSal').onclick=()=>downloadCSV(`Penyaluran_${PY.bulan}.csv`,[['Tarikh salur','Kod PTJ','Nama PTJ','Jenis','Amaun','Rujukan']].concat(DB.salur.filter(s=>s.bulan===PY.bulan).map(s=>[s.tarikh,s.kod,ptjBy[s.kod]?.nama,s.jenis,s.amaun,s.rujukan])))}
   if(r==='ptj'){$$('#mstrip .mchip').forEach(c=>c.onclick=()=>{if(c.classList.contains('fut'))return;PT.bulan=c.dataset.b;history.replaceState(null,'','#ptj-'+parts[1]+'?b='+c.dataset.b);render()})}
-  if(r==='admin')bindAdmin();
+  if(r==='admin'){if(adminKey.get())bindAdmin();else bindLock()}
   if(top) window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{PT.bulan=null;render(true)});
