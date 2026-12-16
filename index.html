@@ -292,9 +292,19 @@ tr.link:hover .grade{transform:scale(1.12)}
 .pen-t{font-size:16px;font-weight:700;letter-spacing:-.015em;margin:0}
 .pen-c{margin:6px 0 0;font-size:14.5px;color:var(--text-2);overflow-wrap:anywhere}
 .pen-meta{margin-top:6px;font-size:12.5px;color:var(--text-3)}
-.pen-hide{flex:none}
-@media (max-width:640px){.pen{flex-wrap:wrap}.pen-hide{margin-left:62px}}
+@media (max-width:640px){.pen{flex-wrap:wrap}}
 
+.pen-sched{border-style:dashed;opacity:.85}
+.pen-act{display:flex;gap:6px;flex:none}
+.iconbtn{appearance:none;border:1px solid var(--glass-stroke);background:var(--bg-2);color:var(--text-2);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--spring),color .2s,border-color .2s}
+.iconbtn:hover{color:var(--text-1);border-color:rgb(var(--ink) / .3);transform:translateY(-1px)}
+.iconbtn.pen-hide:hover{color:var(--crit-fg);border-color:rgb(var(--crit) / .45)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1px solid var(--glass-stroke);background:rgb(var(--ink) / .05);color:var(--text-2);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .3s var(--spring),background .2s,color .2s}
+.chip:hover{transform:translateY(-1px);color:var(--text-1)}
+.chip.on{background:var(--grad-gold);color:var(--gold-ink);border-color:transparent;box-shadow:var(--shadow-gold)}
+.pf-sum{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgb(var(--acc) / .08);border:1px solid rgb(var(--acc) / .22);font-size:14px;color:var(--text-2)}
+@media (max-width:640px){.pen-act{margin-left:62px}}
 /* kenyalang (hornbill) */
 :root{--hb-body:#0B2A5B;--hb-band:#FFFFFF;--hb-op:.13}
 :root[data-mode=dark]{--hb-body:#A9C3FF;--hb-band:#07142B;--hb-op:.20}
@@ -605,14 +615,82 @@ function demoPengumuman(){return [
   {id:'P3',tarikh:'2027-03-20',tajuk:'Taklimat penggunaan SiPANTAU',kandungan:'Taklimat ringkas penggunaan sistem akan diadakan secara dalam talian. Pautan akan dimaklumkan melalui kumpulan WhatsApp PTJ.',keutamaan:'Biasa',tamat:''}
 ]}
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
-function penHTML(p,admin){return `<article class="pen ${p.keutamaan==='Penting'?'pen-hot':''}">
-  <div class="pen-side"><div class="pen-d num">${(p.tarikh||'').slice(8,10)||'–'}</div><div class="pen-m">${p.tarikh?BLS[+p.tarikh.slice(5,7)-1]:''}</div></div>
-  <div class="pen-body"><div class="row" style="gap:8px">${p.keutamaan==='Penting'?'<span class="pill p-tiada" style="padding-left:8px">Penting</span>':''}<h3 class="pen-t">${esc(p.tajuk)}</h3></div>
+const PEN_DUR=[['1h','1 hari'],['3h','3 hari'],['1m','1 minggu'],['2m','2 minggu'],['28','Hingga 28hb'],['1b','1 bulan'],['x','Tiada had'],['c','Pilih tarikh']];
+const todayISO=()=>toISOday(now());
+function addDaysISO(iso,n){return toISOday(new Date(new Date(iso+'T12:00:00+08:00').getTime()+n*DAY))}
+function penEnd(code,mula){
+  switch(code){case '1h':return mula;case '3h':return addDaysISO(mula,2);case '1m':return addDaysISO(mula,6);case '2m':return addDaysISO(mula,13);case '1b':return addDaysISO(mula,29);case 'x':return '';
+    case '28':{let [y,m,d]=mula.split('-').map(Number);if(d>CONFIG.HARI_AKHIR){m++;if(m>12){m=1;y++}}return `${y}-${String(m).padStart(2,'0')}-${String(CONFIG.HARI_AKHIR).padStart(2,'0')}`}}
+  return null;
+}
+function penState(p){const t=todayISO();if(p.mula&&p.mula>t)return 'jadual';if(p.tamat&&p.tamat<t)return 'tamat';return 'aktif'}
+const penSort=(a,b)=>a.keutamaan===b.keutamaan?((a.mula||a.tarikh)<(b.mula||b.tarikh)?1:-1):(a.keutamaan==='Penting'?-1:1);
+function activePen(){return (DB.pengumuman||[]).filter(p=>penState(p)==='aktif').sort(penSort)}
+function adminPen(){return (DB.pengumuman||[]).filter(p=>penState(p)!=='tamat').sort((a,b)=>penState(a)===penState(b)?penSort(a,b):(penState(a)==='aktif'?-1:1))}
+const ICO_EDIT='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const ICO_HIDE='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0112 6c5 0 9 6 9 6a16 16 0 01-3.2 3.6M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6a8.6 8.6 0 004.1-1"/></svg>';
+function penHTML(p,admin){const d=p.mula||p.tarikh||'';const st=penState(p);
+return `<article class="pen ${p.keutamaan==='Penting'?'pen-hot':''} ${st==='jadual'?'pen-sched':''}">
+  <div class="pen-side"><div class="pen-d num">${d.slice(8,10)||'–'}</div><div class="pen-m">${d?BLS[+d.slice(5,7)-1]:''}</div></div>
+  <div class="pen-body"><div class="row" style="gap:8px">${p.keutamaan==='Penting'?'<span class="pill p-tiada" style="padding-left:8px">Penting</span>':''}${st==='jadual'?`<span class="pill p-info">Dijadualkan · mula ${fD(p.mula)}</span>`:''}<h3 class="pen-t">${esc(p.tajuk)}</h3></div>
   ${p.kandungan?`<p class="pen-c">${linkify(p.kandungan)}</p>`:''}
-  <div class="pen-meta">${fD(p.tarikh)}${p.tamat?` · Papar hingga ${fD(p.tamat)}`:''}</div></div>
-  ${admin?`<button class="btn btn-glass btn-sm pen-hide" data-id="${esc(p.id)}">Sembunyikan</button>`:''}
+  <div class="pen-meta">${fD(d)}${p.tamat?` · Papar hingga ${fD(p.tamat)}`:' · Tiada tarikh tamat'}</div></div>
+  ${admin&&p.id?`<div class="pen-act"><button type="button" class="iconbtn pen-edit" data-id="${esc(p.id)}" title="Edit" aria-label="Edit pengumuman">${ICO_EDIT}</button><button type="button" class="iconbtn pen-hide" data-id="${esc(p.id)}" title="Sembunyikan" aria-label="Sembunyikan pengumuman">${ICO_HIDE}</button></div>`:''}
 </article>`}
-function activePen(){const t=toISOday(now());return (DB.pengumuman||[]).filter(p=>!p.tamat||p.tamat>=t)}
+function penPanel(){const admin=!!adminKey.get();const L=activePen();if(!L.length&&!admin)return '';
+  const list=admin?adminPen():L, show=list.slice(0,3);
+  return `<section class="glass card penwrap" style="margin-top:var(--space-3)"><div class="row between" style="margin-bottom:6px"><div class="row" style="gap:10px"><span class="penicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></span><h2 class="hl">Pengumuman</h2></div><div class="row"><span class="muted num" style="font-size:13px">${L.length} aktif</span>${admin?'<button type="button" class="btn btn-gold btn-sm pen-add">+ Tambah</button>':''}</div></div>
+  <div class="penlist" id="penlist">${show.map(p=>penHTML(p,admin)).join('')||'<div class="empty">Belum ada pengumuman. Tekan + Tambah untuk menyiarkan.</div>'}</div>${list.length>3?`<button class="btn btn-glass btn-sm" id="penmore" style="margin-top:10px">Lihat semua (${list.length})</button>`:''}</section>`}
+
+/* borang pengumuman (helaian bawah) */
+function openPenForm(p){
+  const ed=!!p; p=p||{keutamaan:'Biasa'};
+  const t0=todayISO(), sched=!!(p.mula&&p.mula>t0);
+  let dur=ed?(p.tamat?'c':'x'):'1m';
+  $('#sheet').innerHTML=`<div class="grabber"></div>
+  <form id="pf" novalidate>
+    <div class="row between"><div><div class="eyebrow">Pengumuman</div><h2 class="t2" id="sheetTitle" style="margin-top:4px">${ed?'Edit pengumuman':'Tambah pengumuman'}</h2></div><button type="button" class="btn btn-glass btn-sm" onclick="closeForm()">Tutup</button></div>
+    <div class="fgroup"><div class="row between"><span class="label">Tajuk</span><span class="muted num cnt" data-for="tajuk" style="font-size:12px"></span></div><input class="ctl" name="tajuk" maxlength="120" required value="${esc(p.tajuk||'')}" placeholder="cth. Tarikh akhir kemaskini Mei: 28 Mei 2027"></div>
+    <div class="fgroup"><div class="row between"><span class="label">Kandungan</span><span class="muted num cnt" data-for="kandungan" style="font-size:12px"></span></div><textarea class="ctl" name="kandungan" maxlength="2000" placeholder="Butiran pengumuman. Pautan https://... boleh diklik.">${esc(p.kandungan||'')}</textarea></div>
+    <div class="fgroup"><span class="label">Keutamaan</span>${segmented('pfK',[['Biasa','Biasa'],['Penting','Penting (dipin di atas)']],p.keutamaan==='Penting'?'Penting':'Biasa')}</div>
+    <div class="fgroup"><span class="label">Mula dipaparkan</span><div class="row">${segmented('pfM',[['now','Sekarang'],['date','Pilih tarikh']],sched?'date':'now')}<input class="ctl ${sched?'':'hidden'}" type="date" name="mula" min="${t0}" value="${sched?p.mula:t0}" style="width:auto"></div></div>
+    <div class="fgroup"><span class="label">Tempoh paparan</span><div class="chips" id="pfD">${PEN_DUR.map(([k,l])=>`<button type="button" class="chip ${k===dur?'on':''}" data-v="${k}">${l}</button>`).join('')}</div>
+      <input class="ctl ${dur==='c'?'':'hidden'}" type="date" name="tamat" value="${esc(p.tamat||'')}" style="width:auto;margin-top:10px"></div>
+    <div class="pf-sum" id="pfSum"></div>
+    <div class="fgroup"><span class="label">Pratonton</span><div id="pfPrev" class="penlist"></div></div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button type="button" class="btn btn-glass" onclick="closeForm()">Batal</button><button type="submit" class="btn btn-gold" id="pfGo">${ed?'Simpan perubahan':'Siarkan'}</button></div>
+  </form>`;
+  $('#scrim').classList.add('show');$('#sheet').classList.add('show');$('#sheet').scrollTop=0;
+  const f=$('#pf'); let K=p.keutamaan==='Penting'?'Penting':'Biasa', M=sched?'date':'now';
+  bindSeg('pfK',v=>{K=v;sync()}); bindSeg('pfM',v=>{M=v;f.mula.classList.toggle('hidden',v!=='date');sync()});
+  requestAnimationFrame(placeThumbs);
+  $('#pfD').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;dur=b.dataset.v;$$('#pfD .chip').forEach(x=>x.classList.toggle('on',x===b));f.tamat.classList.toggle('hidden',dur!=='c');if(dur==='c'&&!f.tamat.value)f.tamat.value=penEnd('1m',mulaVal());sync()});
+  const mulaVal=()=>M==='date'&&f.mula.value?f.mula.value:t0;
+  const tamatVal=()=>dur==='c'?f.tamat.value:penEnd(dur,mulaVal());
+  function sync(){
+    $$('.cnt',f).forEach(c=>{const el=f[c.dataset.for];c.textContent=el.value.length+' / '+el.maxLength});
+    const m=mulaVal(), e=tamatVal(), days=e?Math.round((new Date(e)-new Date(m))/DAY)+1:null;
+    const bad=e&&e<m;
+    $('#pfSum').innerHTML=bad?'<span style="color:var(--crit-fg)">Tarikh tamat sebelum tarikh mula.</span>':`Dipaparkan dari <b>${m===t0?'hari ini':fD(m)}</b> ${e?`hingga <b>${fD(e)}</b> (${days} hari)`:'<b>tanpa tarikh tamat</b>, sehingga disembunyikan'}.`;
+    $('#pfPrev').innerHTML=penHTML({tajuk:f.tajuk.value.trim()||'Tajuk pengumuman',kandungan:f.kandungan.value.trim(),keutamaan:K,tarikh:t0,mula:M==='date'?m:'',tamat:e||''});
+  }
+  f.addEventListener('input',sync); sync(); setTimeout(()=>f.tajuk.focus(),350);
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const tajuk=f.tajuk.value.trim(); if(!tajuk){f.tajuk.focus();hud('Masukkan tajuk');return}
+    const mula=M==='date'?f.mula.value:'', tamat=tamatVal()||'';
+    if(dur==='c'&&!tamat){f.tamat.focus();hud('Pilih tarikh tamat');return}
+    if(tamat&&tamat<(mula||t0)){hud('Tarikh tamat sebelum tarikh mula');return}
+    const bt=$('#pfGo');bt.disabled=true;bt.textContent='Menyimpan…';
+    try{await api.savePengumuman({id:ed?p.id:undefined,tajuk,kandungan:f.kandungan.value.trim(),keutamaan:K,mula,tamat},adminKey.get());closeForm();hud(ed?'Pengumuman dikemas kini':'Pengumuman disiarkan',tajuk);render()}
+    catch(err){bt.disabled=false;bt.textContent=ed?'Simpan perubahan':'Siarkan';if(/Kunci admin/.test(err.message)){adminKey.set('');closeForm();render(true)}hud('Gagal',err.message)}
+  });
+}
+document.addEventListener('click',async e=>{
+  const add=e.target.closest('.pen-add'), edt=e.target.closest('.pen-edit'), hid=e.target.closest('.pen-hide');
+  if(add){openPenForm();return}
+  if(edt){const p=(DB.pengumuman||[]).find(x=>x.id===edt.dataset.id);if(p)openPenForm(p);return}
+  if(hid){hid.disabled=true;try{await api.hidePengumuman(hid.dataset.id,adminKey.get());hud('Pengumuman disembunyikan');render()}catch(err){hid.disabled=false;if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}}
+});
 
 /* ============ ATURAN TARIKH AKHIR & STATUS ============ */
 function deadlineFor(kod,jenis,bulan,salurList){
@@ -690,9 +768,10 @@ const api = {
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'salur',key,list})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.salur.push(...j.list); return j.list;
   },
   reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); DB.pengumuman=demoPengumuman(); },
-  async addPengumuman(rec,key){
-    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const r={...rec,id:'P'+Date.now(),tarikh:toISOday(now())}; DB.pengumuman.unshift(r); store.set('igf_demo_v1',DB); return r; }
-    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pengumuman',key,rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.pengumuman.unshift(j.rec); return j.rec;
+  async savePengumuman(rec,key){
+    const put=r=>{const i=DB.pengumuman.findIndex(x=>x.id===r.id);if(i>=0)DB.pengumuman[i]=r;else DB.pengumuman.unshift(r)};
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const old=DB.pengumuman.find(x=>x.id===rec.id); const r={...rec,id:rec.id||('P'+Date.now()),tarikh:old?old.tarikh:toISOday(now())}; put(r); store.set('igf_demo_v1',DB); return r; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:rec.id?'pengumuman_edit':'pengumuman',key,rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); put(j.rec); return j.rec;
   },
   async hidePengumuman(id,key){
     if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id); store.set('igf_demo_v1',DB); return; }
@@ -906,7 +985,7 @@ function viewUtama(){
     ${lastP?`<div class="row" style="margin-top:14px"><span class="muted" style="font-size:13.5px">Teruskan:</span><a class="pill p-info" href="#ptj-${lastP.kod}" style="text-decoration:none">${esc(lastP.nama)} →</a></div>`:''}
   </section>
 
-  ${(()=>{const L=activePen();if(!L.length)return '';const show=L.slice(0,3);return `<section class="glass card penwrap" style="margin-top:var(--space-3)"><div class="row between" style="margin-bottom:6px"><div class="row" style="gap:10px"><span class="penicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></span><h2 class="hl">Pengumuman</h2></div><span class="muted num" style="font-size:13px">${L.length} aktif</span></div><div class="penlist" id="penlist">${show.map(p=>penHTML(p)).join('')}</div>${L.length>3?`<button class="btn btn-glass btn-sm" id="penmore" style="margin-top:10px">Lihat semua (${L.length})</button>`:''}</section>`})()}
+  ${penPanel()}
   <section class="grid g4 sec" style="margin-top:var(--space-3)">
     <div class="glass widget countdown"><div class="label">Tarikh akhir ${esc(ymLabel(b))}</div><div class="cdwrap"><div class="cdring">${ringSVG(monthFrac(b),62,6,'url(#gg)')}<b>${Math.round(monthFrac(b)*100)}%</b></div><div><div class="big num metal-gold">${left>0?left:0}<span style="font-size:18px"> hari</span></div><div class="d muted" style="margin-top:6px;font-size:13px">${left>0?'lagi, hingga '+fD(dlBase):'Tarikh akhir telah lepas'}</div></div></div></div>
     <div class="glass widget stat"><div class="label">Sudah kemaskini</div><div class="v num">${done}<span class="muted" style="font-size:18px"> / ${tot}</span></div><div class="d">rekod KBK + PKK bulan ini</div></div>
@@ -1224,21 +1303,9 @@ function viewAdmin(){
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
     </div>
   </section>
-  <section class="grid g2" style="margin-top:var(--space-3)">
-    <div class="glass card">
-      <h3 class="hl">Siarkan pengumuman</h3>
-      <form id="fpen" style="margin-top:10px">
-        <div class="fgroup" style="margin-top:6px"><span class="label">Tajuk</span><input class="ctl" name="tajuk" maxlength="120" required placeholder="cth. Tarikh akhir kemaskini Mei: 28 Mei 2027"></div>
-        <div class="fgroup"><span class="label">Kandungan</span><textarea class="ctl" name="kandungan" maxlength="2000" placeholder="Butiran pengumuman. Pautan (https://...) akan boleh diklik."></textarea></div>
-        <div class="inl"><div><label>Keutamaan</label><select class="ctl" name="keutamaan" style="width:100%"><option>Biasa</option><option>Penting</option></select></div><div><label>Papar hingga (pilihan)</label><input class="ctl" type="date" name="tamat"></div></div>
-        <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold">Siarkan</button></div>
-      </form>
-    </div>
-    <div class="glass card">
-      <div class="row between"><h3 class="hl">Pengumuman aktif</h3><span class="muted num" style="font-size:13px">${activePen().length}</span></div>
-      <div class="penlist" id="penadmin" style="margin-top:8px">${activePen().map(p=>penHTML(p,true)).join('')||'<div class="empty">Tiada pengumuman aktif.</div>'}</div>
-      <p class="muted" style="font-size:12.5px;margin:10px 0 0">Pengumuman Penting dipaparkan di atas. Pengumuman tamat tempoh hilang sendiri selepas tarikh "Papar hingga".</p>
-    </div>
+  <section class="glass card" style="margin-top:var(--space-3)">
+    <div class="row between"><div><h3 class="hl">Pengumuman</h3><div class="muted" style="font-size:13px;margin-top:2px">${activePen().length} aktif · ${adminPen().filter(p=>penState(p)==='jadual').length} dijadualkan. Anda juga boleh menambah dan mengedit terus di halaman utama semasa paparan admin dibuka.</div></div><button type="button" class="btn btn-gold pen-add">+ Tambah pengumuman</button></div>
+    <div class="penlist" style="margin-top:14px">${adminPen().map(p=>penHTML(p,true)).join('')||'<div class="empty">Tiada pengumuman aktif atau dijadualkan.</div>'}</div>
   </section>
   <section class="glass card" style="margin-top:var(--space-3)">
     <h3 class="hl">Tetapan sistem</h3>
@@ -1253,11 +1320,6 @@ function viewAdmin(){
   </section>`;
 }
 function bindAdmin(){
-  const fp=$('#fpen');
-  if(fp){fp.addEventListener('submit',async e=>{e.preventDefault();const tajuk=fp.tajuk.value.trim();if(!tajuk){fp.tajuk.focus();return}
-    try{await api.addPengumuman({tajuk,kandungan:fp.kandungan.value.trim(),keutamaan:fp.keutamaan.value,tamat:fp.tamat.value},adminKey.get());hud('Pengumuman disiarkan',tajuk);render()}
-    catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});}
-  $$('.pen-hide').forEach(bt=>bt.addEventListener('click',async()=>{bt.disabled=true;try{await api.hidePengumuman(bt.dataset.id,adminKey.get());hud('Pengumuman disembunyikan');render()}catch(err){bt.disabled=false;hud('Gagal',err.message)}}));
   const f=$('#fs1');if(!f)return;
   f.addEventListener('submit',async e=>{e.preventDefault();const kod=f.ptj.value.split(' ')[0].trim();if(!ptjBy[kod]){hud('PTJ tidak sah','Pilih daripada senarai');return}
     if(!(+f.amaun.value>0)){hud('Masukkan amaun');return}
@@ -1286,7 +1348,7 @@ function render(top){
   const on=$('#navlinks a.on'),ind=$('#navind');ind.style.opacity=on?1:0;if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
   $('#adminbtn').classList.toggle('cur',r==='admin');
   placeThumbs();bindTips($('#app'));enhance();
-  if(route==='utama'&&r!=='ptj'){bindSearch();$('#penmore')?.addEventListener('click',e=>{$('#penlist').innerHTML=activePen().map(p=>penHTML(p)).join('');e.target.remove()})}
+  if(route==='utama'&&r!=='ptj'){bindSearch();$('#penmore')?.addEventListener('click',e=>{const a=!!adminKey.get();$('#penlist').innerHTML=(a?adminPen():activePen()).map(p=>penHTML(p,a)).join('');e.target.remove()})}
   if(r==='analitik'){
     $('#anB').onchange=e=>{AN.bulan=e.target.value;render()};$('#anP').onchange=e=>{AN.ppd=e.target.value;render()};
     bindSeg('anJ',v=>{AN.jenis=v;render()});bindSeg('anV',v=>{AN.view=v;$('#trend').innerHTML=v==='chart'?trendChart():trendTable();$$('#trend .trendline').forEach(p=>{try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});bindTrend()});bindTrend();
