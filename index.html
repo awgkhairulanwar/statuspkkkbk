@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SiPANTAU | Pemantauan Peruntukan KBK & PKK, JPN Sarawak</title>
+<title>SiPANTAU | Pemantauan Peruntukan KBK, PKK & Harta Modal, JPN Sarawak</title>
 <meta name="claude:search" content="SiPANTAU: web tracker for monthly KBK and PKK allocation status at school and district PTJs. PTJs search by code or name, pick a month and record whether funds were committed and spent, optionally noting iGFMAS, with notes and server timestamps. Includes deadline analytics, a points and grade leaderboard, and an allocation disbursement log, in Kementerian Pendidikan blue and yellow, with light and dark modes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232D5FC9%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230B2A5B%22/%3E%3C/linearGradient%3E%3CclipPath%20id%3D%22cl%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23bg%29%22/%3E%3Cg%20clip-path%3D%22url%28%23cl%29%22%3E%3Cpath%20d%3D%22M31%2028.4c3-7.4%2010.6-11.4%2020.5-9.5c-5%20.8-8%203.8-9%209.6c-3.6-.9-7.4-1-11.5-.1z%22%20fill%3D%22%23F08A24%22/%3E%3Cpath%20d%3D%22M30%2027.8C42%2025.6%2052.5%2030.6%2057%2043c-5.4-5.4-13-7.6-27-6.2z%22%20fill%3D%22%23FFC72C%22/%3E%3Cpath%20d%3D%22M12%2064V33a12%2012%200%200%201%2024%200v3c0%206-3%2010-8%2013l-4%202.5V64z%22%20fill%3D%22%23FFFFFF%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2232%22%20r%3D%224.4%22%20fill%3D%22%230B2A5B%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2232%22%20r%3D%221.9%22%20fill%3D%22%23FFC72C%22/%3E%3C/g%3E%3C/svg%3E">
 <meta name="color-scheme" content="light dark">
@@ -27,7 +27,7 @@ const SWK_PPD=[["PPD LUNDU",["Lundu"]],["PPD BAU",["Bau"]],["PPD KUCHING",["Kuch
   --glass-top:rgba(255,255,255,.88);--glass-bottom:rgba(255,255,255,.70);--glass-tint:rgba(255,255,255,.35);
   --violet:#2F5FD0;--violet-light:#2F5FD0;--violet-mid:#1B3F8F;--violet-deep:#0B2A5B;
   --gold:#D9A300;--gold-light:#9A6B00;--gold-pale:#FFF3C4;--gold-deep:#B07A10;--gold-ink:#2A1A00;
-  --s-kbk:#2F5FD0;--s-pkk:#B07A10;
+  --s-kbk:#2F5FD0;--s-hm:#0E8A6A;--hm-fg:#0A6650;--s-pkk:#B07A10;
   --st-good:#16A34A;--st-good-text:#137A2E;--st-warn:#F0A500;--st-serious:#E0702F;--st-crit:#D93636;--st-neutral:rgba(11,31,63,.30);
   --font-display:"Red Hat Display","Red Hat Text",system-ui,sans-serif;
   --font-sans:"Red Hat Text",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -60,7 +60,7 @@ const SWK_PPD=[["PPD LUNDU",["Lundu"]],["PPD BAU",["Bau"]],["PPD KUCHING",["Kuch
   --glass-top:rgba(255,255,255,.11);--glass-bottom:rgba(255,255,255,.045);--glass-tint:rgba(6,16,36,.45);
   --violet:#5E8BF0;--violet-light:#8FB0FF;--violet-mid:#3C74E6;--violet-deep:#1B3F8F;
   --gold:#FFC72C;--gold-light:#FFD866;--gold-pale:#FFF3C4;--gold-deep:#E0A100;--gold-ink:#2A1A00;
-  --s-kbk:#5E8BF0;--s-pkk:#C08A22;
+  --s-kbk:#5E8BF0;--s-hm:#34BE98;--hm-fg:#6FDCBD;--s-pkk:#C08A22;
   --st-good:#22B34F;--st-good-text:#5BD07A;--st-warn:#FBB315;--st-serious:#F18A59;--st-crit:#E04848;--st-neutral:rgba(232,238,250,.42);
   --shadow-glass:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 30px 60px -30px rgba(0,0,0,.75),0 10px 24px -12px rgba(0,0,0,.45);
   --shadow-gold:inset 0 1px 0 rgba(255,255,255,.6),0 12px 28px -12px rgba(255,199,44,.6);
@@ -386,6 +386,7 @@ mark{background:rgb(var(--goldc) / .28);color:inherit;border-radius:3px;padding:
 .p-belum{background:rgb(var(--ink) / .07);color:var(--text-2);border-color:var(--glass-stroke)}.p-belum .dot{background:var(--st-neutral)}
 .p-info{background:rgb(var(--acc) / .16);color:var(--acc-fg);border-color:rgb(var(--acc) / .35)}
 .p-goldchip{background:rgb(var(--goldc) / .14);color:var(--gold-light);border-color:rgb(var(--goldc) / .35)}
+.p-hm{background:color-mix(in srgb,var(--s-hm) 14%,transparent);color:var(--hm-fg);border-color:color-mix(in srgb,var(--s-hm) 38%,transparent)}
 .grade{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;font-weight:800;font-size:17px;flex:none}
 .grade.lg{width:64px;height:64px;border-radius:20px;font-size:32px}
 .gA{background:rgb(var(--good) / .18);color:var(--st-good-text);border:1px solid rgb(var(--good) / .45)}
@@ -480,6 +481,58 @@ footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--te
 :root.lgon .glass{background:linear-gradient(180deg,rgb(var(--surf) / .52),rgb(var(--surf) / .34))}
 :root.lgon .nav.glass,:root.lgon .tabbar.glass{background:linear-gradient(180deg,rgb(var(--surf) / .42),rgb(var(--surf) / .26))}
 :root.lgon .glass{border-color:rgb(var(--ink) / .14)}
+.hero2>.h2l{z-index:6!important}.hero2>.h2r{z-index:2!important}
+.ptjhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;border-radius:var(--r-hero)}
+.ptjhead .pinrow{grid-column:1/-1;margin-top:0;padding-top:12px;border-top:1px solid var(--separator)}
+.pscore{display:flex;gap:12px;align-items:center;padding:10px 16px 10px 10px;border-radius:18px;background:rgb(var(--ink) / .04);border:1px solid var(--glass-stroke)}
+.ring.sm{position:relative;width:58px;height:58px;display:grid;place-items:center}.ring.sm>svg{position:absolute;inset:0}
+.ptjmon{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:var(--space-5) 0 var(--space-3)}
+.ptjprog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-2);margin-top:6px}
+.ptjprog .dots{display:flex;gap:4px}.ptjprog .dots i{width:9px;height:9px;border-radius:50%;background:rgb(var(--ink) / .14)}.ptjprog .dots i.d{background:var(--st-good)}
+.mnav{display:flex;gap:6px;align-items:center}.mnav .ctl{width:auto;min-width:150px}.mnav .iconbtn{font-size:20px;line-height:1;width:40px;height:40px}.mnav .iconbtn:disabled{opacity:.35;cursor:default}
+.jt-kbk{--jc:var(--s-kbk)}.jt-pkk{--jc:var(--s-pkk)}.jt-hm{--jc:var(--s-hm)}
+.jtiles{align-items:stretch}
+.jtile{position:relative;display:flex;flex-direction:column;gap:16px;cursor:pointer;overflow:hidden;transition:transform .35s var(--spring),box-shadow .3s}
+.jtile::before,.jdhead::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--jc)}
+.jtile:hover{transform:translateY(-4px)}.jtile:focus-visible{outline:2px solid var(--jc);outline-offset:3px}
+.jtile.need{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 55%,transparent),var(--shadow-glass)}
+.jic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#fff;background:var(--jc);box-shadow:0 10px 22px -10px var(--jc);flex:none}
+.jic.sm{width:38px;height:38px;border-radius:12px}.jic.sm svg{width:20px;height:20px}
+.jtile h3{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;color:var(--text-1);letter-spacing:-.01em}
+.jt-amt .v{font-size:20px;font-weight:700;color:var(--text-1);margin-top:2px}
+.jt-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jt-steps .s{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-3)}
+.jt-steps .s i{height:6px;border-radius:4px;background:rgb(var(--ink) / .1)}.jt-steps .s.ok i{background:var(--st-good)}.jt-steps .s.part i{background:var(--st-warn)}
+.jt-steps .s b{font-size:13px;color:var(--text-2);font-weight:600}
+.jt-foot{font-size:13.5px;color:var(--text-2);margin-top:auto;padding-top:12px;border-top:1px solid var(--separator)}
+.jt-act{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jt-more{font-size:13.5px;font-weight:700;color:var(--acc-fg)}
+.jdhead{position:relative;overflow:hidden;border-radius:var(--r-hero)}
+details.ptjact>summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text-1)}
+details.ptjact>summary::-webkit-details-marker{display:none}
+details.ptjact>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(45deg);margin:0 4px 4px 12px;transition:transform .25s}
+details.ptjact[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.jswitch{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:center;margin-top:var(--space-3)}
+.jsw{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-1);padding:12px 16px}.jsw .pill{margin-top:4px;font-size:12px}
+@media (max-width:760px){.jswitch{grid-template-columns:1fr}}
+@media (max-width:600px){.ptjhead{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:18px}.ptjhead h1{font-size:21px!important}
+.pscore{padding:6px;border-radius:14px;flex-direction:column;gap:2px;align-self:start}.pscore>div:last-child .label,.pscore>div:last-child .muted{display:none}.pscore>div:last-child .num{font-size:14px!important;text-align:center}
+.ring.sm{width:46px;height:46px}.ring.sm>svg{width:46px;height:46px}
+.ptjhead .pinrow{padding-top:10px}.ptjhead .pinrow .pinlinks{flex-basis:auto;margin-left:0}
+.ptjmon{margin:var(--space-4) 0 var(--space-3);align-items:stretch}.mnav{width:100%}.mnav .ctl{flex:1}
+.jtile{gap:12px;padding:18px}.jtile h3{font-size:21px}.jic{width:42px;height:42px;border-radius:13px}.jt-amt .v{font-size:18px}}
+.linkbtn{white-space:nowrap;background:none;border:0;padding:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--acc-fg);cursor:pointer;text-decoration:underline;text-decoration-color:rgb(var(--acc) / .35);text-underline-offset:3px}
+.linkbtn:hover{text-decoration-color:currentColor}
+.pinlinks{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--text-3)}
+.pinrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13.5px;color:var(--text-2)}
+.pinrow svg{flex:none;color:var(--gold)}.pinrow .pinlinks{margin-top:0;margin-left:4px;flex-wrap:nowrap}
+@media (max-width:600px){.pinrow .pinlinks{flex-basis:100%;margin-left:23px}}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--text-2);margin-top:12px;cursor:pointer}
+.pinreq-i{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--separator)}
+.pinreq-i:first-child{border-top:0}
+.tempbox{margin-top:16px;padding:18px;border-radius:16px;text-align:center;background:rgb(var(--goldc) / .1);border:1px dashed rgb(var(--goldc) / .5)}
+.tempbox .big{font-family:var(--font-display);font-size:38px;font-weight:800;letter-spacing:.14em;color:var(--text-1)}
+:root.lgon .results.glass{background:var(--bg-2);-webkit-backdrop-filter:none;backdrop-filter:none}
 .hero2{position:relative;z-index:15;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(8px,3vw,28px) 0 clamp(70px,10vw,130px)}
 .hero2>.motifs{inset:-40px -20px 0;border-radius:0}
 .hero2>.motifs{display:none!important}
@@ -522,13 +575,13 @@ footer{margin-top:var(--space-7);text-align:center;font-size:13px;color:var(--te
 main#app{position:relative;z-index:1}
 .bgart>.bldg{top:66px;z-index:1}.bgart>.bglow{top:40px;z-index:0}
 @media (max-width:900px){.bgart{height:760px}.bgart>.bldg{width:170vw;top:70px;opacity:.08}:root[data-mode=dark] .bldg{opacity:.12}}
-.sband{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:18px 28px;align-items:center;padding:20px 24px;margin-top:-30px}
+.sband{position:relative;z-index:3;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:18px 28px;align-items:center;padding:20px 24px;margin-top:-30px}
 .sb1{display:flex;align-items:center;gap:14px}.sb1 .cdring{width:60px;height:60px}
 .sband .hpct{font-size:30px;margin:2px 0}
-.sbj{display:grid;gap:8px;font-size:13px}.sbj .minibar{height:10px}.sbj .minibar i{background:var(--grad-gold)}.sbj.kbk .minibar i{background:var(--metal-2)}
+.sbj{display:grid;gap:8px;font-size:13px}.sbj .minibar{height:10px}.sbj .minibar i{background:var(--grad-gold)}.sbj.kbk .minibar i{background:var(--metal-2)}.sbj.jhm .minibar i{background:var(--s-hm)}.sbj>.row{flex-wrap:nowrap;gap:8px}.sbj .pill{white-space:nowrap}.sbj .num{white-space:nowrap;font-size:12.5px}
 .t1,.t2,.hl,h1,h2,h3,.fb,.hpct,.v,.big{font-family:var(--font-display)}
 .t1{letter-spacing:-.035em}.t2{letter-spacing:-.025em}
-@media (max-width:1000px){.sband{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sb1,.sband .hchips{grid-column:1/-1}}
+@media (max-width:1180px){.sband{grid-template-columns:repeat(3,minmax(0,1fr))}.sb1,.sband .hchips{grid-column:1/-1}}
 @media (max-width:560px){.sband{grid-template-columns:minmax(0,1fr);margin-top:-10px}.swk-lbl{min-width:140px;padding:8px 11px 10px}.swk-hint{display:none}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
 .howp{position:relative;overflow:hidden;padding:24px}
@@ -564,7 +617,7 @@ footer.ft{text-align:left;border-top:1px solid var(--separator);padding-top:36px
   <div class="splash-in">
     <div class="splash-logo"><svg class="splashsvg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D5FC9"/><stop offset="1" stop-color="#0B2A5B"/></linearGradient><clipPath id="cls"><rect width="64" height="64" rx="15"/></clipPath></defs><rect width="64" height="64" rx="15" fill="url(#bgs)"/><g clip-path="url(#cls)"><path d="M31 28.4c3-7.4 10.6-11.4 20.5-9.5c-5 .8-8 3.8-9 9.6c-3.6-.9-7.4-1-11.5-.1z" fill="#F08A24"/><path d="M30 27.8C42 25.6 52.5 30.6 57 43c-5.4-5.4-13-7.6-27-6.2z" fill="#FFC72C"/><path d="M12 64V33a12 12 0 0 1 24 0v3c0 6-3 10-8 13l-4 2.5V64z" fill="#FFFFFF"/><circle cx="24" cy="32" r="4.4" fill="#0B2A5B"/><circle class="pupil" cx="24" cy="32" r="1.9" fill="#FFC72C"/></g></svg><span class="scan"></span><span class="scan s2"></span></div>
     <div class="splash-name"><span class="wm-si">Si</span>PANTAU</div>
-    <div class="splash-tag">Sistem Pemantauan Peruntukan KBK &amp; PKK</div>
+    <div class="splash-tag">Sistem Pemantauan Peruntukan KBK, PKK &amp; Harta Modal</div>
     <div class="splash-bar"><i></i></div>
     <div class="splash-org">JPN Sarawak · Kementerian Pendidikan</div>
   </div>
@@ -615,7 +668,12 @@ let PTJ = [{"kod":"41600101","nama":"JABATAN PENDIDIKAN NEGERI SARAWAK","kodSeko
 const TZ = 'Asia/Kuching';
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const BLS = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
-const JENIS = {KBK:'Kebersihan Bangunan dan Kawasan',PKK:'Perkhidmatan Kawalan Keselamatan'};
+const JT = ['KBK','PKK','HM'];
+const JENIS = {KBK:'Kebersihan Bangunan dan Kawasan',PKK:'Perkhidmatan Kawalan Keselamatan',HM:'Peruntukan Harta Modal (Aset)'};
+const JNAMA = {KBK:'KBK',PKK:'PKK',HM:'Harta Modal'};
+const JPILL = {KBK:'p-info',PKK:'p-goldchip',HM:'p-hm'};
+const jPill=(j,x='')=>`<span class="pill ${JPILL[j]||'p-belum'}">${JNAMA[j]||esc(j)}${x}</span>`;
+const jNorm=v=>{v=String(v||'').toUpperCase().trim();return v==='HARTA MODAL'||v==='HARTA'?'HM':v};
 const ISU = ['Penerimaan peruntukan','Tanggungan (pesanan/ITPK)','Pembayaran','Kemaskini iGFMAS','Dokumen kontraktor','Lain-lain'];
 const $ = (s,el=document)=>el.querySelector(s);
 const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
@@ -654,7 +712,7 @@ function genDemo(){
   const NOW=now();
   PTJ.forEach((p,pi)=>{
     const r=R(); const prof = r<.55?'good':(r<.85?'mixed':'poor');
-    ['KBK','PKK'].forEach(j=>{
+    JT.forEach(j=>{
       const base = (p.jenis==='PPD'? ri(180,780): p.jenis==='JPN'? ri(40,90): ri(14,95))*1000 + ri(0,999)+ri(0,99)/100;
       for(let m=1;m<=4;m++){
         const M=ym(CONFIG.TAHUN,m);
@@ -822,7 +880,7 @@ function stIcon(st,size=16,title){return `<span class="sti sti-${st}" style="--s
 function pill(st,extra=''){const cls=st==='na'?'belum':st;return `<span class="pill p-${cls}">${stIcon(st,16)}${ST_LABEL[st]}${extra}</span>`}
 function scoreOf(kod){
   let pts=0,max=0,c={tepat:0,lewat:0,tiada:0,belum:0};
-  monthsOfYear().forEach(b=>{if(b>curYM())return;['KBK','PKK'].forEach(j=>{const s=statusOf(kod,j,b);if(s.st in c)c[s.st]++;if(s.pts!=null){pts+=s.pts;max+=10}})});
+  monthsOfYear().forEach(b=>{if(b>curYM())return;JT.forEach(j=>{const s=statusOf(kod,j,b);if(s.st in c)c[s.st]++;if(s.pts!=null){pts+=s.pts;max+=10}})});
   const pct = max? pts/max*100 : null;
   return {pts,max,pct,grade:gradeOf(pct),c};
 }
@@ -834,9 +892,10 @@ function gradeBadge(g,lg){return `<span class="grade g${g} ${lg?'lg':''}" title=
 const api = {
   async load(){
     if(DEMO){
-      const saved=store.get('igf_demo_v1',null);
+      const saved=store.get('igf_demo_v2',null);
       DB = saved || genDemo();
       if(!DB.pengumuman) DB.pengumuman=demoPengumuman();
+      PTJ.forEach(p=>{p.needPin=true;p.pinSet=true});
       return;
     }
     const r=await fetch(CONFIG.API_URL+'?action=all&tahun='+CONFIG.TAHUN,{cache:'no-store'}); if(!r.ok) throw new Error('Pelayan tidak menjawab ('+r.status+')');
@@ -846,22 +905,52 @@ const api = {
     if(j.settings){['TAHUN','HARI_AKHIR','HARI_LANJUT'].forEach(k=>{if(j.settings[k])CONFIG[k]=Number(j.settings[k])})}
     LOADED_AT=new Date();
   },
+  async post(b){
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}); const j=await r.json();
+    if(!j.ok) throw new Error(j.error==='Tindakan tidak dikenali'?'Pelayan SiPANTAU belum dikemas kini. Sila maklumkan kepada JPN.':(j.error||'Ralat pelayan')); return j;
+  },
+  _dp(kod){DB.pins=DB.pins||{};return DB.pins[kod]||'123456'},
+  async pinCheck(kod,pin){
+    if(DEMO){ if(pin!==this._dp(kod)) throw new Error('Kata laluan PTJ tidak betul'); return {temp:!!(DB.tmpPin||{})[kod]}; }
+    return this.post({action:'pin_check',kod,pin});
+  },
+  async pinChange(kod,lama,baru){
+    if(DEMO){ if(lama!==this._dp(kod)) throw new Error('Kata laluan PTJ tidak betul'); DB.pins[kod]=baru; if(DB.tmpPin)delete DB.tmpPin[kod]; store.set('igf_demo_v2',DB); return; }
+    await this.post({action:'pin_change',kod,lama,baru});
+  },
+  async pinForgot(kod,nama,tel){
+    if(DEMO){ DB.rst=DB.rst||[]; if(DB.rst.some(r=>r.kod===kod)) throw new Error('Permintaan untuk PTJ ini sudah dihantar. JPN akan menghubungi anda.'); DB.rst.push({id:'R'+Date.now(),ts:new Date().toISOString(),kod,nama,tel}); store.set('igf_demo_v2',DB); return; }
+    await this.post({action:'pin_forgot',kod,nama,tel});
+  },
+  async pinReset(kod,key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const pin=String(100000+Math.floor(Math.random()*900000)); this._dp(kod); DB.pins[kod]=pin; (DB.tmpPin=DB.tmpPin||{})[kod]=true; DB.rst=(DB.rst||[]).filter(r=>r.kod!==kod); store.set('igf_demo_v2',DB); return {pin}; }
+    return this.post({action:'pin_reset',key,kod});
+  },
+  async pinAdmin(key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const ch=Object.keys(DB.pins||{}).length; return {req:DB.rst||[],tiada:0,sementara:PTJ.length-ch,ditukar:ch}; }
+    return this.post({action:'pin_admin',key});
+  },
+  async pinBulk(key){
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); return {list:[]}; }
+    return this.post({action:'pin_bulk',key});
+  },
   async submit(rec){
-    if(DEMO){ rec.id='U'+Date.now(); rec.ts=new Date(now().getTime()+(Date.now()%3600e3)).toISOString(); DB.updates.push(rec); store.set('igf_demo_v1',DB); return rec; }
-    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.updates.push(j.rec); return j.rec;
+    this._temp=false;
+    if(DEMO){ if(rec.pin!==this._dp(rec.kod)) throw new Error('Kata laluan PTJ tidak betul'); delete rec.pin; rec.id='U'+Date.now(); rec.ts=new Date(now().getTime()+(Date.now()%3600e3)).toISOString(); DB.updates.push(rec); store.set('igf_demo_v2',DB); return rec; }
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.updates.push(j.rec); this._temp=!!j.tempPin; return j.rec;
   },
   async addSalur(list,key){
-    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); list.forEach((s,i)=>{s.id='S'+Date.now()+i;DB.salur.push(s)}); store.set('igf_demo_v1',DB); return list; }
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); list.forEach((s,i)=>{s.id='S'+Date.now()+i;DB.salur.push(s)}); store.set('igf_demo_v2',DB); return list; }
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'salur',key,list})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.salur.push(...j.list); return j.list;
   },
-  reset(){ try{localStorage.removeItem('igf_demo_v1')}catch(e){} DB=genDemo(); DB.pengumuman=demoPengumuman(); },
+  reset(){ try{localStorage.removeItem('igf_demo_v2')}catch(e){} DB=genDemo(); DB.pengumuman=demoPengumuman(); },
   async savePengumuman(rec,key){
     const put=r=>{const i=DB.pengumuman.findIndex(x=>x.id===r.id);if(i>=0)DB.pengumuman[i]=r;else DB.pengumuman.unshift(r)};
-    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const old=DB.pengumuman.find(x=>x.id===rec.id); const r={...rec,id:rec.id||('P'+Date.now()),tarikh:old?old.tarikh:toISOday(now())}; put(r); store.set('igf_demo_v1',DB); return r; }
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); const old=DB.pengumuman.find(x=>x.id===rec.id); const r={...rec,id:rec.id||('P'+Date.now()),tarikh:old?old.tarikh:toISOday(now())}; put(r); store.set('igf_demo_v2',DB); return r; }
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:rec.id?'pengumuman_edit':'pengumuman',key,rec})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); put(j.rec); return j.rec;
   },
   async hidePengumuman(id,key){
-    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id); store.set('igf_demo_v1',DB); return; }
+    if(DEMO){ if(key!=='admin123') throw new Error('Kunci admin tidak sah'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id); store.set('igf_demo_v2',DB); return; }
     const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pengumuman_hide',key,id})}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'Ralat pelayan'); DB.pengumuman=DB.pengumuman.filter(p=>p.id!==id);
   },
   async auth(key){
@@ -1036,7 +1125,7 @@ function go(h){location.hash=h}
 /* ============ AGGREGATES ============ */
 function monthSummary(bulan,jenisF,ppdF){
   const c={tepat:0,lewat:0,tiada:0,belum:0,na:0},igf={ya:0,n:0},rows=[];
-  PTJ.forEach(p=>{ if(ppdF&&p.ppd!==ppdF)return; (jenisF==='SEMUA'?['KBK','PKK']:[jenisF]).forEach(j=>{const s=statusOf(p.kod,j,bulan);c[s.st]++;if(s.latest&&(s.latest.igfmas==='Ya'||s.latest.igfmas==='Belum')){igf.n++;if(s.latest.igfmas==='Ya')igf.ya++}rows.push({p,j,s})})});
+  PTJ.forEach(p=>{ if(ppdF&&p.ppd!==ppdF)return; (jenisF==='SEMUA'?JT:[jenisF]).forEach(j=>{const s=statusOf(p.kod,j,bulan);c[s.st]++;if(s.latest&&(s.latest.igfmas==='Ya'||s.latest.igfmas==='Belum')){igf.n++;if(s.latest.igfmas==='Ya')igf.ya++}rows.push({p,j,s})})});
   const total=rows.length;
   return {c,igf,rows,total};
 }
@@ -1052,7 +1141,7 @@ function swkStats(b){
 }
 function viewUtama(){
   const b=curYM(), dlBase=endOfDay(`${b}-${CONFIG.HARI_AKHIR}`), left=Math.ceil((dlBase-now())/DAY);
-  const S=monthSummary(b,'SEMUA'), SK=monthSummary(b,'KBK'), SP=monthSummary(b,'PKK');
+  const S=monthSummary(b,'SEMUA'), SK=monthSummary(b,'KBK'), SP=monthSummary(b,'PKK'), SH=monthSummary(b,'HM');
   const done=S.c.tepat+S.c.lewat, tot=S.total;
   const last=store.get('igf_last',null), lastP=last&&ptjBy[last];
   const recent=[...DB.updates].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,7);
@@ -1067,7 +1156,7 @@ function viewUtama(){
     <div class="h2l">
     <div class="eyebrow">JPN Sarawak · Sektor Infrastruktur dan Perolehan</div>
     <h1 class="t1" style="margin-top:12px"><span class="metal-silver">Si</span><span class="metal-gold">PANTAU</span></h1>
-    <div class="hl" style="margin-top:8px;color:var(--text-1)">Sistem Pemantauan Peruntukan KBK &amp; PKK</div>
+    <div class="hl" style="margin-top:8px;color:var(--text-1)">Sistem Pemantauan Peruntukan KBK, PKK &amp; Harta Modal</div>
     <p class="body2" style="max-width:520px;margin:16px 0 0">Kemaskini sama ada peruntukan bulan ini telah <b>ditanggung</b> dan <b>dibelanjakan</b>. Tarikh akhir: <b>${CONFIG.HARI_AKHIR} haribulan setiap bulan</b>.</p>
     <div class="search">
       <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1089,14 +1178,14 @@ function viewUtama(){
 
   <section class="glass card sband fade">
     <div class="sb1"><div class="cdring" title="Bulan berlalu">${ringSVG(monthFrac(b),60,7,'url(#gg)')}</div><div><div class="label">Status ${esc(ymLabel(b))}</div><div class="hpct num metal-gold">${left>0?left:0} hari</div><div class="muted" style="font-size:13px">${left>0?'lagi · tarikh akhir '+esc(fD(dlBase)):'Tarikh akhir telah lepas'}</div></div></div>
-    ${[['KBK',SK,'kbk'],['PKK',SP,'pkk']].map(([j,X,c])=>{const d=X.c.tepat+X.c.lewat,pc=X.total?Math.round(d/X.total*100):0;return `<div class="sbj ${c}"><div class="row between"><span class="pill ${j==='KBK'?'p-info':'p-goldchip'}">${j}</span><span class="num muted">${d}/${X.total} · ${pc}%</span></div><div class="minibar"><i style="width:${pc}%"></i></div></div>`}).join('')}
+    ${[['KBK',SK,'kbk'],['PKK',SP,'pkk'],['HM',SH,'jhm']].map(([j,X,c])=>{const d=X.c.tepat+X.c.lewat,pc=X.total?Math.round(d/X.total*100):0;return `<div class="sbj ${c}"><div class="row between"><span class="pill ${JPILL[j]}">${JNAMA[j]}</span><span class="num muted">${d}/${X.total} · ${pc}%</span></div><div class="minibar"><i style="width:${pc}%"></i></div></div>`}).join('')}
     <div class="hchips"><span class="pill p-tepat"><span class="dot"></span>${S.c.tepat} tepat</span><span class="pill p-lewat"><span class="dot"></span>${S.c.lewat} lewat</span><span class="pill p-belum"><span class="dot"></span>${S.c.belum+S.c.tiada} belum</span></div>
   </section>
 
   ${penPanel()}
   <section class="grid g4 sec" style="margin-top:var(--space-3)">
     <div class="glass widget stat"><div class="label">Belum kemaskini</div><div class="v num">${S.c.belum+S.c.tiada}</div><div class="d">${S.c.tiada} melepasi tarikh akhir</div></div>
-    <div class="glass widget stat"><div class="label">Sudah kemaskini</div><div class="v num">${done}<span class="muted" style="font-size:18px"> / ${tot}</span></div><div class="d">rekod KBK + PKK bulan ini</div></div>
+    <div class="glass widget stat"><div class="label">Sudah kemaskini</div><div class="v num">${done}<span class="muted" style="font-size:18px"> / ${tot}</span></div><div class="d">rekod KBK, PKK &amp; Harta Modal bulan ini</div></div>
     <div class="glass widget stat"><div class="label">Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${S.c.tepat}</div><div class="d">${S.c.lewat} lewat · ${S.c.belum+S.c.tiada} belum</div></div>
     <div class="glass widget stat"><div class="label">iGFMAS dikemaskini</div><div class="v num">${S.igf.n?Math.round(S.igf.ya/S.igf.n*100):0}%</div><div class="d">daripada rekod yang dihantar</div></div>
   </section>
@@ -1104,7 +1193,7 @@ function viewUtama(){
   <section class="sec two">
     <div class="glass card howp" aria-hidden="true">
       <div class="arc"></div>
-      <div class="row between"><span class="hmseg"><span class="on">KBK</span><span>PKK</span></span><span class="muted" style="font-size:12.5px">Contoh paparan borang</span></div>
+      <div class="row between"><span class="hmseg"><span class="on">KBK</span><span>PKK</span><span>Harta Modal</span></span><span class="muted" style="font-size:12.5px">Contoh paparan borang</span></div>
       <h3 class="hl" style="margin-top:16px">Kemaskini status ${esc(ymLabel(b))}</h3>
       <div class="hm">
         <div class="q">Peruntukan diterima<span class="pill p-tepat"><span class="dot"></span>Ya</span></div>
@@ -1117,7 +1206,7 @@ function viewUtama(){
     <div>
       <div class="eyebrow">Tiga langkah</div>
       <h2 class="t2" style="margin-top:8px">Cara <span class="metal-gold">kemaskini</span></h2><div class="goldbar"></div>
-      <p class="body2" style="margin:16px 0 0;max-width:520px">Setiap PTJ mengemaskini status KBK dan PKK sekali sebulan, sebelum ${CONFIG.HARI_AKHIR} haribulan. Pindaan selepas itu masih boleh dibuat dan direkodkan.</p>
+      <p class="body2" style="margin:16px 0 0;max-width:520px">Setiap PTJ mengemaskini status KBK, PKK dan Harta Modal sekali sebulan, sebelum ${CONFIG.HARI_AKHIR} haribulan. Pindaan selepas itu masih boleh dibuat dan direkodkan.</p>
       <ol class="steps2">
         ${[['Cari PTJ anda','Taip kod PTJ, kod sekolah atau nama. Pilih PTJ daripada senarai.'],['Pilih bulan','Bulan semasa dipilih secara automatik. Tukar bulan jika perlu kemaskini bulan lain.'],['Hantar status','Tandakan status tanggungan dan perbelanjaan. Tambah catatan jika ada isu.']].map((x,i)=>`<li><div class="stepn">${i+1}</div><div><b>${x[0]}</b><span>${x[1]}</span></div></li>`).join('')}
       </ol>
@@ -1128,11 +1217,11 @@ function viewUtama(){
   <section class="grid g2 sec lowglow">
     <div class="glass card">
       <div class="row between"><h3 class="hl">Kemaskini terkini</h3><span class="label">Cap masa pelayan</span></div>
-      <div class="feed" style="margin-top:8px">${recent.map(u=>{const s=statusOf(u.kod,u.jenis,u.bulan);return `<div class="it" onclick="go('#ptj-${u.kod}-${u.bulan}')"><span class="pill ${u.jenis==='KBK'?'p-info':'p-goldchip'}">${u.jenis}</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[u.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${fDT(u.ts)} · ${esc(ymLabel(u.bulan))}</div></div>${u.ts===s.first?.ts?pill(s.st):'<span class="pill p-belum">Pindaan</span>'}</div>`}).join('')||'<div class="empty">Belum ada kemaskini.</div>'}</div>
+      <div class="feed" style="margin-top:8px">${recent.map(u=>{const s=statusOf(u.kod,u.jenis,u.bulan);return `<div class="it" onclick="go('#ptj-${u.kod}-${u.bulan}')">${jPill(u.jenis)}<div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[u.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${fDT(u.ts)} · ${esc(ymLabel(u.bulan))}</div></div>${u.ts===s.first?.ts?pill(s.st):'<span class="pill p-belum">Pindaan</span>'}</div>`}).join('')||'<div class="empty">Belum ada kemaskini.</div>'}</div>
     </div>
     <div class="glass card">
       <div class="row between"><h3 class="hl">Penyaluran terkini</h3><a href="#penyaluran" class="btn btn-glass btn-sm">Lihat semua</a></div>
-      <div class="feed" style="margin-top:8px">${sal.map(s=>`<div class="it" onclick="go('#ptj-${s.kod}-${s.bulan}')"><span class="pill ${s.jenis==='KBK'?'p-info':'p-goldchip'}">${s.jenis}</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">Disalurkan ${fD(s.tarikh)} · ${esc(ymLabel(s.bulan))}</div></div><div class="num" style="font-weight:600">${fmtRM(s.amaun)}</div></div>`).join('')||'<div class="empty">Belum ada penyaluran.</div>'}</div>
+      <div class="feed" style="margin-top:8px">${sal.map(s=>`<div class="it" onclick="go('#ptj-${s.kod}-${s.bulan}')">${jPill(s.jenis)}<div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">Disalurkan ${fD(s.tarikh)} · ${esc(ymLabel(s.bulan))}</div></div><div class="num" style="font-weight:600">${fmtRM(s.amaun)}</div></div>`).join('')||'<div class="empty">Belum ada penyaluran.</div>'}</div>
     </div>
   </section>`;
 }
@@ -1153,11 +1242,11 @@ function viewAnalitik(){
   <div class="sechead"><div class="eyebrow">Analitik</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Siapa kemaskini</span> <span class="metal-gold">tepat masa</span></h1><div class="goldbar"></div></div>
   <div class="glass widget row" style="margin-bottom:var(--space-3)">
     ${monthSelect('anB',AN.bulan)}
-    ${segmented('anJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK']],AN.jenis)}
+    ${segmented('anJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK'],['HM','Harta Modal']],AN.jenis)}
     <select class="ctl" id="anP" aria-label="Tapis PPD"><option value="">Semua PPD</option>${ppds.map(p=>`<option ${p===AN.ppd?'selected':''}>${esc(p)}</option>`).join('')}</select>
   </div>
   <section class="grid g4">
-    <div class="glass widget stat"><div class="label">Rekod dijangka</div><div class="v num">${S.total}</div><div class="d">${AN.jenis==='SEMUA'?'PTJ × KBK & PKK':'PTJ'} · ${esc(ymLabel(AN.bulan))}</div></div>
+    <div class="glass widget stat"><div class="label">Rekod dijangka</div><div class="v num">${S.total}</div><div class="d">${AN.jenis==='SEMUA'?'PTJ × 3 jenis peruntukan':'PTJ'} · ${esc(ymLabel(AN.bulan))}</div></div>
     <div class="glass widget stat"><div class="label row" style="gap:6px">${stIcon('tepat',15)}Tepat masa</div><div class="v num" style="color:var(--st-good-text)">${Math.round(S.c.tepat/T*100)}%</div><div class="d num">${S.c.tepat} rekod</div></div>
     <div class="glass widget stat"><div class="label row" style="gap:6px">${stIcon('lewat',15)}Lewat · ${stIcon('tiada',15)}Tiada</div><div class="v num" style="color:var(--warn-fg)">${S.c.lewat} <span style="color:var(--crit-fg)">· ${S.c.tiada}</span></div><div class="d">${S.c.belum} belum (sebelum tarikh akhir)</div></div>
     <div class="glass widget stat"><div class="label">iGFMAS dikemaskini</div><div class="v num">${S.igf.n?Math.round(S.igf.ya/S.igf.n*100):0}%</div><div class="d num">${S.igf.ya} daripada ${S.igf.n} yang hantar</div></div>
@@ -1176,7 +1265,7 @@ function viewAnalitik(){
       <div class="row between"><div><h3 class="hl" style="color:var(--crit-fg)">PTJ lewat &amp; tidak kemaskini</h3><div class="muted" style="font-size:13px">${offenders.length} rekod · disusun ikut paling teruk</div></div>
       <div class="row"><button class="btn btn-glass btn-sm" id="cpWA">Salin peringatan</button><button class="btn btn-glass btn-sm" id="csvOff">CSV</button></div></div>
       <div class="tblwrap scrolltbl" style="margin-top:12px"><table><thead><tr><th>PTJ</th><th>Jenis</th><th>Status</th><th class="r">Hari</th></tr></thead><tbody>
-      ${offenders.map(r=>`<tr class="link" onclick="go('#ptj-${r.p.kod}-${AN.bulan}')"><td><div style="font-weight:600">${esc(r.p.nama)}</div><div class="muted num" style="font-size:12.5px">${r.p.kod}${r.p.ppd&&r.p.jenis==='SMK'?' · '+esc(r.p.ppd):''}</div></td><td>${r.j}</td><td>${pill(r.s.st)}</td><td class="r num">${r.s.late}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">Tiada PTJ lewat untuk pilihan ini.</td></tr>`}
+      ${offenders.map(r=>`<tr class="link" onclick="go('#ptj-${r.p.kod}-${AN.bulan}')"><td><div style="font-weight:600">${esc(r.p.nama)}</div><div class="muted num" style="font-size:12.5px">${r.p.kod}${r.p.ppd&&r.p.jenis==='SMK'?' · '+esc(r.p.ppd):''}</div></td><td>${jPill(r.j)}</td><td>${pill(r.s.st)}</td><td class="r num">${r.s.late}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">Tiada PTJ lewat untuk pilihan ini.</td></tr>`}
       </tbody></table></div>
     </div>
     <div class="glass card" style="padding-bottom:12px">
@@ -1189,31 +1278,31 @@ function viewAnalitik(){
   ${pend.length?`<section class="glass card" style="margin-top:var(--space-3)"><div class="row between"><h3 class="hl">Belum kemaskini (masih dalam tempoh)</h3><span class="pill p-belum num">${pend.length} rekod</span></div><p class="muted" style="font-size:13.5px;margin:6px 0 0">${pend.slice(0,40).map(r=>esc(r.p.nama)+' ('+r.j+')').join(' · ')}${pend.length>40?' · dan '+(pend.length-40)+' lagi':''}</p></section>`:''}`;
 }
 function trendData(){
-  return monthsOfYear().filter(b=>b<=curYM()&&endOfDay(`${b}-${CONFIG.HARI_AKHIR}`)<now()).map(b=>{const o={b};['KBK','PKK'].forEach(j=>{let ok=0,t=0;PTJ.forEach(p=>{if(AN.ppd&&p.ppd!==AN.ppd)return;const s=statusOf(p.kod,j,b);if(s.st==='na')return;t++;if(s.st==='tepat')ok++});o[j]=t?ok/t*100:null;o[j+'n']=ok;o[j+'t']=t});return o});
+  return monthsOfYear().filter(b=>b<=curYM()&&endOfDay(`${b}-${CONFIG.HARI_AKHIR}`)<now()).map(b=>{const o={b};JT.forEach(j=>{let ok=0,t=0;PTJ.forEach(p=>{if(AN.ppd&&p.ppd!==AN.ppd)return;const s=statusOf(p.kod,j,b);if(s.st==='na')return;t++;if(s.st==='tepat')ok++});o[j]=t?ok/t*100:null;o[j+'n']=ok;o[j+'t']=t});return o});
 }
 function trendChart(){
   const D=trendData(), W=760,H=260,L=44,Rr=70,T=14,B=34, iw=W-L-Rr, ih=H-T-B;
   const n=12, x=i=>L+ (iw)*(i/(n-1)), y=v=>T+ih*(1-v/100);
-  const ser=[['KBK','var(--s-kbk)'],['PKK','var(--s-pkk)']].filter(s=>AN.jenis==='SEMUA'||AN.jenis===s[0]);
+  const ser=JT.map(j=>[j,`var(--s-${j.toLowerCase()})`]).filter(s=>AN.jenis==='SEMUA'||AN.jenis===s[0]);
   let g='';
   [0,25,50,75,100].forEach(v=>{g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="rgb(var(--ink) / ${v?0.08:0.25})"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" fill="var(--text-3)" font-size="12">${v}%</text>`});
   BLS.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="var(--text-3)" fill-opacity="${i<D.length?1:.5}" font-size="12">${m}</text>`});
-  const ends={};ser.forEach(([j])=>{const d=D[D.length-1];if(d&&d[j]!=null)ends[j]=y(d[j])});if(ends.KBK!=null&&ends.PKK!=null&&Math.abs(ends.KBK-ends.PKK)<16){const m=(ends.KBK+ends.PKK)/2,up=ends.KBK<ends.PKK?'KBK':'PKK',dn=up==='KBK'?'PKK':'KBK';ends[up]=m-8;ends[dn]=m+8}
+  const ends={};ser.forEach(([j])=>{const d=D[D.length-1];if(d&&d[j]!=null)ends[j]=y(d[j])});{const ks=Object.keys(ends).sort((a,b)=>ends[a]-ends[b]);for(let k=1;k<ks.length;k++)if(ends[ks[k]]-ends[ks[k-1]]<16)ends[ks[k]]=ends[ks[k-1]]+16}
   ser.forEach(([j,c])=>{const pts=D.map((d,i)=>[x(i),y(d[j])]).filter((p,i)=>D[i][j]!=null);if(!pts.length)return;
     g+=`<path class="trendline" d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     pts.forEach((p,i)=>g+=`<circle class="trenddot" style="animation-delay:${.15+i*.12}s" cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}" stroke="var(--bg-2)" stroke-width="2"/>`);
-    const lp=pts[pts.length-1];g+=`<text x="${lp[0]+10}" y="${(ends[j]??lp[1])+4}" fill="var(--text-1)" font-size="12.5" font-weight="600">${j} ${Math.round(D[D.length-1][j])}%</text>`;});
+    const lp=pts[pts.length-1];g+=`<text x="${lp[0]+10}" y="${(ends[j]??lp[1])+4}" fill="var(--text-1)" font-size="12.5" font-weight="600">${JNAMA[j]} ${Math.round(D[D.length-1][j])}%</text>`;});
   g+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="var(--gold-deep)" stroke-opacity=".6" stroke-dasharray="3 3" opacity="0"/>`;
   D.forEach((d,i)=>{g+=`<rect class="hit" data-i="${i}" x="${x(i)-iw/(n-1)/2}" y="${T}" width="${iw/(n-1)}" height="${ih}" fill="transparent"/>`});
-  return `<div class="legend" style="margin-bottom:8px">${ser.map(([j,c])=>`<span><i style="background:${c}"></i>${j} · ${JENIS[j]}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peratus tepat masa mengikut bulan">${g}</svg></div>`;
+  return `<div class="legend" style="margin-bottom:8px">${ser.map(([j,c])=>`<span><i style="background:${c}"></i>${JNAMA[j]}${j==='HM'?'':' · '+JENIS[j]}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peratus tepat masa mengikut bulan">${g}</svg></div>`;
 }
 function bindTrend(){
   const D=trendData();const svg=$('#trend svg');if(!svg)return;const xh=$('#xh',svg);
   $$('.hit',svg).forEach(r=>{r.addEventListener('mousemove',e=>{const d=D[r.dataset.i];const cx=+r.getAttribute('x')+ +r.getAttribute('width')/2;xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('opacity',1);
-    showTip(`<b>${ymLabel(d.b)}</b>`+['KBK','PKK'].filter(j=>AN.jenis==='SEMUA'||AN.jenis===j).map(j=>`<div class="num" style="margin-top:3px"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--s-${j.toLowerCase()});margin-right:6px"></i>${j}: ${d[j]==null?'—':Math.round(d[j])+'%'} (${d[j+'n']}/${d[j+'t']})</div>`).join(''),e)});
+    showTip(`<b>${ymLabel(d.b)}</b>`+JT.filter(j=>AN.jenis==='SEMUA'||AN.jenis===j).map(j=>`<div class="num" style="margin-top:3px"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--s-${j.toLowerCase()});margin-right:6px"></i>${JNAMA[j]}: ${d[j]==null?'—':Math.round(d[j])+'%'} (${d[j+'n']}/${d[j+'t']})</div>`).join(''),e)});
     r.addEventListener('mouseleave',()=>{hideTip();xh.setAttribute('opacity',0)})});
 }
-function trendTable(){const D=trendData();return `<div class="tblwrap"><table><thead><tr><th>Bulan</th><th class="r">KBK tepat masa</th><th class="r">PKK tepat masa</th></tr></thead><tbody>${D.map(d=>`<tr><td>${ymLabel(d.b)}</td>${['KBK','PKK'].map(j=>`<td class="r num">${d[j]==null?'—':Math.round(d[j])+'% ('+d[j+'n']+'/'+d[j+'t']+')'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function trendTable(){const D=trendData();return `<div class="tblwrap"><table><thead><tr><th>Bulan</th><th class="r">KBK tepat masa</th><th class="r">PKK tepat masa</th><th class="r">Harta Modal tepat masa</th></tr></thead><tbody>${D.map(d=>`<tr><td>${ymLabel(d.b)}</td>${JT.map(j=>`<td class="r num">${d[j]==null?'—':Math.round(d[j])+'% ('+d[j+'n']+'/'+d[j+'t']+')'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 
 let PR={q:'',sort:'pct',dir:1,ppd:''};
 function viewPrestasi(){
@@ -1229,7 +1318,7 @@ function viewPrestasi(){
   <section class="grid g2">
     <div class="glass card">
       <h3 class="hl">Cara mata dikira</h3>
-      <p class="muted" style="font-size:13.5px;margin:6px 0 12px">Setiap PTJ dinilai bagi KBK dan PKK setiap bulan, berdasarkan kemaskini <b>pertama</b> untuk bulan tersebut.</p>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 12px">Setiap PTJ dinilai bagi KBK, PKK dan Harta Modal setiap bulan, berdasarkan kemaskini <b>pertama</b> untuk bulan tersebut.</p>
       <div class="facts">
         <div class="k">${stIcon('tepat',15)} Kemaskini tepat masa</div><div class="v num">10</div>
         <div class="k">${stIcon('lewat',15)} Lewat 1 hingga 7 hari</div><div class="v num">5</div>
@@ -1258,56 +1347,107 @@ let PY={bulan:null,jenis:'SEMUA'};
 function viewPenyaluran(){
   PY.bulan=PY.bulan||curYM();
   const list=DB.salur.filter(s=>s.bulan===PY.bulan&&(PY.jenis==='SEMUA'||s.jenis===PY.jenis)).sort((a,b)=>a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:ptjBy[a.kod].nama.localeCompare(ptjBy[b.kod].nama));
-  const tot={KBK:0,PKK:0};list.forEach(s=>tot[s.jenis]+=s.amaun);
+  const tot={KBK:0,PKK:0,HM:0};list.forEach(s=>tot[s.jenis]+=s.amaun);
   const nP=new Set(list.map(s=>s.kod)).size;
   return `${demoBanner()}
   <div class="sechead"><div class="eyebrow">Status Penyaluran Peruntukan</div><h1 class="t1" style="margin-top:8px"><span class="metal-silver">Apa yang</span> <span class="metal-gold">disalurkan</span></h1><div class="goldbar"></div></div>
-  <div class="glass widget row" style="margin-bottom:var(--space-3)">${monthSelect('pyB',PY.bulan)}${segmented('pyJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK']],PY.jenis)}<button class="btn btn-glass btn-sm" id="csvSal" style="margin-left:auto">CSV</button></div>
-  <section class="grid g3">
+  <div class="glass widget row" style="margin-bottom:var(--space-3)">${monthSelect('pyB',PY.bulan)}${segmented('pyJ',[['SEMUA','Semua'],['KBK','KBK'],['PKK','PKK'],['HM','Harta Modal']],PY.jenis)}<button class="btn btn-glass btn-sm" id="csvSal" style="margin-left:auto">CSV</button></div>
+  <section class="grid g4">
     <div class="glass widget stat"><div class="label">PTJ menerima</div><div class="v num">${nP}<span class="muted" style="font-size:18px"> / ${PTJ.length}</span></div><div class="d">${esc(ymLabel(PY.bulan))}</div></div>
     <div class="glass widget stat"><div class="label">Jumlah KBK</div><div class="v num" style="font-size:26px">${fmtRMk(tot.KBK)}</div><div class="d">${list.filter(s=>s.jenis==='KBK').length} penyaluran</div></div>
     <div class="glass widget stat"><div class="label">Jumlah PKK</div><div class="v num" style="font-size:26px">${fmtRMk(tot.PKK)}</div><div class="d">${list.filter(s=>s.jenis==='PKK').length} penyaluran</div></div>
+    <div class="glass widget stat"><div class="label">Jumlah Harta Modal</div><div class="v num" style="font-size:26px">${fmtRMk(tot.HM)}</div><div class="d">${list.filter(s=>s.jenis==='HM').length} penyaluran</div></div>
   </section>
   <section class="glass card" style="margin-top:var(--space-3);padding-bottom:12px">
     <div class="tblwrap scrolltbl"><table><thead><tr><th>Tarikh salur</th><th>PTJ</th><th>Jenis</th><th class="r">Amaun</th><th>Rujukan</th><th>Status PTJ</th></tr></thead><tbody>
-    ${list.map(s=>{const st=statusOf(s.kod,s.jenis,s.bulan);return `<tr class="link" onclick="go('#ptj-${s.kod}-${s.bulan}')"><td class="num">${fD(s.tarikh)}</td><td><div style="font-weight:600">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${s.kod}</div></td><td>${s.jenis}</td><td class="r num">${fmtRM(s.amaun)}</td><td class="muted num" style="font-size:13px">${esc(s.rujukan)}</td><td>${pill(st.st)}</td></tr>`}).join('')||`<tr><td colspan="6" class="empty">Tiada penyaluran direkodkan untuk ${esc(ymLabel(PY.bulan))}.</td></tr>`}
+    ${list.map(s=>{const st=statusOf(s.kod,s.jenis,s.bulan);return `<tr class="link" onclick="go('#ptj-${s.kod}-${s.bulan}')"><td class="num">${fD(s.tarikh)}</td><td><div style="font-weight:600">${esc(ptjBy[s.kod]?.nama)}</div><div class="muted num" style="font-size:12.5px">${s.kod}</div></td><td>${jPill(s.jenis)}</td><td class="r num">${fmtRM(s.amaun)}</td><td class="muted num" style="font-size:13px">${esc(s.rujukan)}</td><td>${pill(st.st)}</td></tr>`}).join('')||`<tr><td colspan="6" class="empty">Tiada penyaluran direkodkan untuk ${esc(ymLabel(PY.bulan))}.</td></tr>`}
     </tbody></table></div>
   </section>`;
 }
 
 let PT={bulan:null};
-function viewPTJ(kod,qb){
+const JICO={
+  KBK:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+  PKK:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 8.2-7 9.8-4.1-1.6-7-5.4-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  HM:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M5 20.5V9.5L12 5l7 4.5v11"/><path d="M9.5 20.5v-5h5v5"/><path d="M9 11h.01M15 11h.01"/></svg>'};
+function ptjHead(p,compact){
+  const kod=p.kod, sc=scoreOf(kod), on=ptjPw(kod);
+  return `<section class="glass card ptjhead fade"><span class="tab-tl"></span>
+    <div style="min-width:0">
+      <div class="eyebrow">${p.jenis==='SMK'?'Sekolah · PTJ':p.jenis==='PPD'?'Pejabat Pendidikan Daerah · PTJ':'PTJ'}</div>
+      <h1 class="t2 metal-silver" style="margin-top:6px;font-size:clamp(22px,3.2vw,32px)">${esc(p.nama)}</h1>
+      <div class="row" style="margin-top:10px"><span class="pill p-goldchip num">Kod PTJ ${p.kod}</span>${p.kodSekolah?`<span class="pill p-info num">Kod ${esc(p.kodSekolah)}</span>`:''}${p.ppd&&p.jenis==='SMK'?`<span class="pill p-belum">${esc(p.ppd)}</span>`:''}</div>
+    </div>
+    <div class="pscore" title="Prestasi ${CONFIG.TAHUN}: ${GRADE_TXT[sc.grade]}"><div class="ring sm">${ringSVG((sc.pct||0)/100,58,6,sc.grade==='A'?'var(--st-good)':sc.grade==='E'?'var(--st-crit)':sc.grade==='D'?'var(--st-serious)':'url(#gg)')}${gradeBadge(sc.grade)}</div><div><div class="label">Prestasi ${CONFIG.TAHUN}</div><div class="num" style="font-weight:800;font-size:20px;color:var(--text-1)">${sc.pct==null?'—':Math.round(sc.pct)+'%'}</div><div class="muted" style="font-size:12px">${GRADE_TXT[sc.grade]}</div></div></div>
+    ${p.needPin?`<div class="pinrow">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/></svg>'}<span>${on?'Anda log masuk sebagai PTJ ini':'Paparan admin'}</span>${on?`<span class="pinlinks"><button type="button" class="linkbtn" onclick="openPinChange('${kod}')">Tukar kata laluan</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" onclick="ptjLogout('${kod}')">Log keluar</button></span>`:''}</div>`:''}
+  </section>`;
+}
+function monNav(base,b){
+  const ms=monthsOfYear().filter(m=>m<=curYM()), i=ms.indexOf(b), prev=ms[i-1], next=ms[i+1];
+  return `<div class="mnav"><button type="button" class="iconbtn" ${prev?`data-gob="${prev}"`:'disabled'} aria-label="Bulan sebelum">‹</button><select class="ctl" id="ptB" aria-label="Pilih bulan">${ms.map(m=>`<option value="${m}" ${m===b?'selected':''}>${ymLabel(m)}</option>`).join('')}</select><button type="button" class="iconbtn" ${next?`data-gob="${next}"`:'disabled'} aria-label="Bulan seterusnya">›</button></div>`;
+}
+function tileFoot(s){
+  if(s.st==='na')return 'Bulan ini belum bermula';
+  if(s.st==='tepat')return `Dikemaskini ${fD(s.first.ts)}`;
+  if(s.st==='lewat')return `Dikemaskini ${fD(s.first.ts)} · lewat ${s.late} hari`;
+  if(s.st==='tiada')return `<b style="color:var(--crit-fg)">Lewat ${s.late} hari</b> · tarikh akhir ${fD(s.dl)}`;
+  const d=Math.max(0,Math.ceil((s.dl-now())/DAY));return `Tarikh akhir <b>${fD(s.dl)}</b> · ${d} hari lagi`;
+}
+function jTile(p,j,b){
+  const s=statusOf(p.kod,j,b), sal=salurOf(p.kod,j,b), L=s.latest, amt=sal.reduce((a,x)=>a+x.amaun,0);
+  const st=(lbl,v)=>`<div class="s ${v==='Ya'||v==='Sudah'?'ok':v==='Sebahagian'?'part':''}"><i></i><span>${lbl}</span><b>${v||'—'}</b></div>`;
+  const need=!L&&s.st!=='na';
+  return `<article class="glass card jtile jt-${j.toLowerCase()} ${need?'need':''}" data-j="${j}" tabindex="0" role="link" aria-label="${JNAMA[j]}: ${ST_LABEL[s.st]}. Buka butiran">
+    <div class="row between" style="align-items:flex-start"><div class="jic">${JICO[j]}</div>${pill(s.st)}</div>
+    <div><h3>${JNAMA[j]}</h3><div class="muted" style="font-size:12.5px;margin-top:2px">${JENIS[j]}</div></div>
+    <div class="jt-amt"><div class="label">Disalurkan JPN</div><div class="v num">${sal.length?fmtRM(amt):'<span class="muted" style="font-size:15px;font-weight:600">Tiada penyaluran lagi</span>'}</div></div>
+    <div class="jt-steps">${st('Ditanggung',L?.tanggung)}${st('Dibelanjakan',L?.belanja)}${st('iGFMAS',L?(L.igfmas==='Ya'?'Sudah':L.igfmas==='Belum'?'Belum':null):null)}</div>
+    <div class="jt-foot">${tileFoot(s)}</div>
+    <div class="jt-act">${s.st==='na'?'<span></span>':`<button type="button" class="btn ${need?'btn-gold':'btn-glass'} btn-sm" data-form="${j}">${need?'Kemaskini sekarang':'Pinda kemaskini'}</button>`}<span class="jt-more">Butiran <span aria-hidden="true">→</span></span></div>
+  </article>`;
+}
+function viewPTJ(kod,qb,jt){
   const p=ptjBy[kod]; if(!p) return `<div class="glass card empty">PTJ tidak dijumpai. <a href="#utama">Kembali ke carian</a></div>`;
+  if(p.needPin&&!ptjPw(kod)&&!adminKey.get()) return viewPtjLock(p);
   store.set('igf_last',kod);
   PT.bulan = qb || PT.bulan || curYM();
-  const sc=scoreOf(kod);
-  const strip=monthsOfYear().map(b=>{const fut=b>curYM();const ks=statusOf(kod,'KBK',b),ps=statusOf(kod,'PKK',b);return `<div class="mchip ${b===PT.bulan?'on':''} ${fut?'fut':''}" data-b="${b}" ${fut?'aria-disabled="true"':''} data-tip="<b>${ymLabel(b)}</b><br>KBK: ${ST_LABEL[ks.st]}<br>PKK: ${ST_LABEL[ps.st]}"><div class="m">${BLS[+b.slice(5)-1]}</div><div class="bars">${fut?stIcon('na',15)+stIcon('na',15):stIcon(ks.st,15)+stIcon(ps.st,15)}</div></div>`}).join('');
+  if(PT.bulan>curYM()) PT.bulan=curYM();
+  const b=PT.bulan;
+  if(jt&&JT.includes(jt)) return viewPTJType(p,b,jt);
+  const ss=JT.map(j=>statusOf(kod,j,b)), done=ss.filter(x=>x.first).length, open=ss.filter(x=>!x.first&&x.st!=='na').length;
+  const nAct=JT.reduce((a,j)=>a+salurOf(kod,j,b).length+(IDX[kod+'|'+j+'|'+b]||[]).length,0);
   return `${demoBanner()}
   <a href="#utama" class="btn btn-glass btn-sm" style="margin-bottom:14px">← Cari PTJ lain</a>
-  <section class="glass card fade" style="border-radius:var(--r-hero)">
-    <span class="tab-tl"></span>
-    <div class="row between" style="align-items:flex-start;flex-wrap:nowrap;gap:18px">
-      <div style="min-width:0">
-        <div class="eyebrow">${p.jenis==='SMK'?'Sekolah · PTJ':p.jenis==='PPD'?'Pejabat Pendidikan Daerah · PTJ':'PTJ'}</div>
-        <h1 class="t2 metal-silver" style="margin-top:8px;font-size:clamp(24px,3.6vw,36px)">${esc(p.nama)}</h1>
-        <div class="row" style="margin-top:12px"><span class="pill p-goldchip num">Kod PTJ ${p.kod}</span>${p.kodSekolah?`<span class="pill p-info num">Kod ${esc(p.kodSekolah)}</span>`:''}${p.ppd&&p.jenis==='SMK'?`<span class="pill p-belum">${esc(p.ppd)}</span>`:''}</div>
-      </div>
-      <div style="text-align:center;flex:none"><div class="ring">${ringSVG((sc.pct||0)/100,96,7,sc.grade==='A'?'var(--st-good)':sc.grade==='E'?'var(--st-crit)':sc.grade==='D'?'var(--st-serious)':'url(#gg)')}${gradeBadge(sc.grade,true)}</div><div class="num" style="font-weight:700;margin-top:6px">${sc.pct==null?'—':Math.round(sc.pct)+'%'}</div><div class="muted" style="font-size:12px">${GRADE_TXT[sc.grade]}</div></div>
-    </div>
-    <div style="margin-top:22px"><div class="row between" style="margin-bottom:8px"><span class="label">Pilih bulan ${CONFIG.TAHUN}</span><span class="legend" style="font-size:12px">${['tepat','lewat','tiada','belum'].map(k=>`<span>${stIcon(k,14)}${({tepat:'Tepat',lewat:'Lewat',tiada:'Tiada',belum:'Belum'})[k]}</span>`).join('')}</span></div><div class="months" id="mstrip">${strip}</div><div class="muted" style="font-size:12px;margin-top:6px">Ikon kiri: KBK · Ikon kanan: PKK</div></div>
+  ${ptjHead(p)}
+  <div class="ptjmon">
+    <div><div class="label">Status bulan</div><h2 class="t2" style="margin-top:4px"><span class="metal-silver">${esc(ymLabel(b))}</span></h2>
+      <div class="ptjprog"><span class="dots">${ss.map(x=>`<i class="${x.first?'d':''}"></i>`).join('')}</span>${done===3?'Semua peruntukan sudah dikemaskini. Terima kasih.':open?`${done} daripada 3 sudah dikemaskini. Pilih peruntukan di bawah untuk kemaskini.`:`${done} daripada 3 sudah dikemaskini.`}</div></div>
+    ${monNav('#ptj-'+kod,b)}
+  </div>
+  <section class="grid g3 jtiles">${JT.map(j=>jTile(p,j,b)).join('')}</section>
+  <details class="glass card ptjact" style="margin-top:var(--space-3)"><summary><span>Aktiviti ${esc(ymLabel(b))}</span><span class="muted num" style="font-size:13px;font-weight:600;margin-left:auto">${nAct} rekod</span></summary>
+    <div class="tl" style="margin-top:14px">${historyHTML(kod,b)}</div></details>`;
+}
+function viewPTJType(p,b,j){
+  const kod=p.kod;
+  const strip=monthsOfYear().map(m=>{const fut=m>curYM(),x=statusOf(kod,j,m);return `<div class="mchip ${m===b?'on':''} ${fut?'fut':''}" data-b="${m}" ${fut?'aria-disabled="true"':''} data-tip="<b>${ymLabel(m)}</b><br>${ST_LABEL[x.st]}"><div class="m">${BLS[+m.slice(5)-1]}</div><div class="bars">${stIcon(fut?'na':x.st,16)}</div></div>`}).join('');
+  return `${demoBanner()}
+  <a href="#ptj-${kod}-${b}" class="btn btn-glass btn-sm" style="margin-bottom:14px">← ${esc(p.nama)}</a>
+  <section class="glass card jdhead jt-${j.toLowerCase()} fade"><span class="tab-tl"></span>
+    <div class="row" style="gap:14px;flex-wrap:nowrap"><div class="jic">${JICO[j]}</div><div style="min-width:0"><div class="eyebrow">${esc(p.nama)} · <span class="num">${kod}</span></div><h1 class="t2" style="margin-top:4px">${JNAMA[j]}</h1><div class="muted" style="font-size:13px">${JENIS[j]}</div></div></div>
+    <div style="margin-top:20px"><div class="row between" style="margin-bottom:8px"><span class="label">Pilih bulan ${CONFIG.TAHUN}</span><span class="legend" style="font-size:12px">${['tepat','lewat','tiada','belum'].map(k=>`<span>${stIcon(k,14)}${({tepat:'Tepat',lewat:'Lewat',tiada:'Tiada',belum:'Belum'})[k]}</span>`).join('')}</span></div><div class="months" id="mstrip">${strip}</div></div>
   </section>
-  <div class="row between" style="margin:var(--space-5) 0 var(--space-3)"><h2 class="t2"><span class="metal-silver">${esc(ymLabel(PT.bulan))}</span></h2>${PT.bulan===curYM()?'<span class="pill p-goldchip">Bulan semasa</span>':''}</div>
-  <section class="grid g2">${['KBK','PKK'].map(j=>jenisCard(p,j,PT.bulan)).join('')}</section>
-  <section class="glass card" style="margin-top:var(--space-3)">
-    <h3 class="hl">Sejarah kemaskini · ${esc(ymLabel(PT.bulan))}</h3>
-    <div class="tl" style="margin-top:16px">${historyHTML(kod,PT.bulan)}</div>
-  </section>`;
+  <div class="row between" style="margin:var(--space-5) 0 var(--space-3)"><h2 class="t2"><span class="metal-silver">${esc(ymLabel(b))}</span></h2>${b===curYM()?'<span class="pill p-goldchip">Bulan semasa</span>':''}</div>
+  <section class="grid g2">${jenisCard(p,j,b)}
+    <div class="glass card"><h3 class="hl">Sejarah ${JNAMA[j]} · ${esc(ymLabel(b))}</h3><div class="tl" style="margin-top:16px">${historyHTML(kod,b,j)}</div></div>
+  </section>
+  <div class="jswitch"><span class="label">Peruntukan lain</span>${JT.filter(x=>x!==j).map(x=>{const s2=statusOf(kod,x,b);return `<a class="glass widget jsw jt-${x.toLowerCase()}" href="#ptj-${kod}-${b}-${x}"><span class="jic sm">${JICO[x]}</span><span style="flex:1;min-width:0"><b>${JNAMA[x]}</b><br>${pill(s2.st)}</span><span aria-hidden="true">→</span></a>`}).join('')}</div>`;
 }
 function jenisCard(p,j,b){
   const s=statusOf(p.kod,j,b), sal=salurOf(p.kod,j,b), L=s.latest;
   const stg=(lbl,v)=>`<div class="s ${v==='Ya'||v==='Sudah'?'ok':v==='Sebahagian'?'part':''}">${lbl}<b>${v||'—'}</b></div>`;
   return `<div class="glass card">
-    <div class="row between"><div class="row"><div class="appicon">${j[0]}</div><div><h3 class="hl">${j}</h3><div class="muted" style="font-size:12.5px">${JENIS[j]}</div></div></div>${pill(s.st,s.st==='lewat'||s.st==='tiada'?` · ${s.late} hari`:'')}</div>
+    <div class="row between"><div class="row"><div class="jic sm jt-${j.toLowerCase()}">${JICO[j]}</div><div><h3 class="hl">Status ${JNAMA[j]}</h3><div class="muted" style="font-size:12.5px">${esc(ymLabel(b))}</div></div></div>${pill(s.st,s.st==='lewat'||s.st==='tiada'?` · ${s.late} hari`:'')}</div>
     <div class="label" style="margin-top:18px;margin-bottom:8px">Penyaluran daripada JPN</div>
     ${sal.length?`<div class="facts">${sal.map(x=>`<div class="k">${fD(x.tarikh)} · <span class="num" style="font-size:12.5px">${esc(x.rujukan)}</span></div><div class="v num">${fmtRM(x.amaun)}</div>`).join('')}</div>`:`<div class="facts"><div class="k">Tiada penyaluran direkodkan</div><div class="v">—</div></div>`}
     <div class="stage">${stg('Ditanggung',L?.tanggung)}${stg('Dibelanjakan',L?.belanja)}${stg('iGFMAS',L?(L.igfmas==='Ya'?'Sudah':L.igfmas==='Belum'?'Belum':null):null)}</div>
@@ -1319,13 +1459,13 @@ function jenisCard(p,j,b){
       ${s.pts!=null?`<div class="k">Mata bulan ini</div><div class="v num">${s.pts} / 10</div>`:''}
     </div>
     ${L&&L.catatan?`<div class="note"><b>${esc(L.isu||'Catatan')}:</b> ${esc(L.catatan)}</div>`:''}
-    <div class="row" style="margin-top:16px">${s.st==='na'?`<span class="muted" style="font-size:13.5px">Bulan ini belum bermula.</span>`:`<button class="btn ${L?'btn-glass':'btn-gold'}" onclick="openForm('${p.kod}','${j}','${b}')">${L?'Pinda kemaskini':'Kemaskini '+j}</button>`}</div>
+    <div class="row" style="margin-top:16px">${s.st==='na'?`<span class="muted" style="font-size:13.5px">Bulan ini belum bermula.</span>`:`<button class="btn ${L?'btn-glass':'btn-gold'}" onclick="openForm('${p.kod}','${j}','${b}')">${L?'Pinda kemaskini':'Kemaskini '+JNAMA[j]}</button>`}</div>
   </div>`;
 }
-function historyHTML(kod,b){
+function historyHTML(kod,b,only){
   const items=[];
-  ['KBK','PKK'].forEach(j=>{salurOf(kod,j,b).forEach(s=>items.push({t:s.tarikh+'T08:00:00+08:00',h:`<span class="pill p-goldchip">JPN</span> Peruntukan ${j} disalurkan <b class="num">${fmtRM(s.amaun)}</b>`,d:fD(s.tarikh)+' · '+esc(s.rujukan)}));
-    (IDX[kod+'|'+j+'|'+b]||[]).forEach((u,i)=>items.push({t:u.ts,h:`<span class="pill ${j==='KBK'?'p-info':'p-goldchip'}">${j}</span> ${i===0?'Kemaskini pertama':'Pindaan'} oleh ${esc(u.nama)}`,d:fDT(u.ts)+` · Tanggung: ${u.tanggung} · Belanja: ${u.belanja}${u.igfmas==='Ya'?' · iGFMAS: Sudah':u.igfmas==='Belum'?' · iGFMAS: Belum':''}`,n:u.catatan?`<b>${esc(u.isu||'Catatan')}:</b> ${esc(u.catatan)}`:''}))});
+  JT.filter(j=>!only||j===only).forEach(j=>{salurOf(kod,j,b).forEach(s=>items.push({t:s.tarikh+'T08:00:00+08:00',h:`<span class="pill p-goldchip">JPN</span> Peruntukan ${JNAMA[j]} disalurkan <b class="num">${fmtRM(s.amaun)}</b>`,d:fD(s.tarikh)+' · '+esc(s.rujukan)}));
+    (IDX[kod+'|'+j+'|'+b]||[]).forEach((u,i)=>items.push({t:u.ts,h:`${jPill(j)} ${i===0?'Kemaskini pertama':'Pindaan'} oleh ${esc(u.nama)}`,d:fDT(u.ts)+` · Tanggung: ${u.tanggung} · Belanja: ${u.belanja}${u.igfmas==='Ya'?' · iGFMAS: Sudah':u.igfmas==='Belum'?' · iGFMAS: Belum':''}`,n:u.catatan?`<b>${esc(u.isu||'Catatan')}:</b> ${esc(u.catatan)}`:''}))});
   items.sort((a,b)=>new Date(b.t)-new Date(a.t));
   return items.map(i=>`<div class="tli"><div>${i.h}</div><div class="muted num" style="font-size:13px;margin-top:3px">${i.d}</div>${i.n?`<div class="note">${i.n}</div>`:''}</div>`).join('')||'<div class="muted">Tiada aktiviti untuk bulan ini.</div>';
 }
@@ -1337,7 +1477,7 @@ function openForm(kod,j,b){
   const yn=(name,opts,val)=>`<div class="seg" data-name="${name}">${opts.map(o=>`<button type="button" data-v="${o}" class="${o===val?'on':''}">${o}</button>`).join('')}<div class="thumb"></div></div>`;
   $('#sheet').innerHTML=`<div class="grabber"></div>
   <form id="fm" novalidate>
-    <div class="row between"><div><div class="eyebrow">${j} · ${esc(ymLabel(b))}</div><h2 class="t2" id="sheetTitle" style="margin-top:4px">${esc(p.nama)}</h2></div><button type="button" class="btn btn-glass btn-sm" onclick="closeForm()">Tutup</button></div>
+    <div class="row between"><div><div class="eyebrow">${JNAMA[j]} · ${esc(ymLabel(b))}</div><h2 class="t2" id="sheetTitle" style="margin-top:4px">${esc(p.nama)}</h2></div><button type="button" class="btn btn-glass btn-sm" onclick="closeForm()">Tutup</button></div>
     <div class="row" style="margin-top:10px">${monthSelect('fB',b)} <span class="muted" style="font-size:13px">Tarikh akhir ${fD(deadlineFor(kod,j,b))}</span></div>
     ${sal.length?`<div class="note" style="margin-top:12px">JPN telah menyalurkan <b class="num">${fmtRM(salAmt)}</b> pada ${sal.map(x=>fD(x.tarikh)).join(', ')}.</div>`:`<div class="note" style="margin-top:12px">Tiada penyaluran JPN direkodkan untuk bulan ini. Anda masih perlu kemaskini status.</div>`}
     <div class="fgroup glass widget" style="padding:6px 18px">
@@ -1353,7 +1493,8 @@ function openForm(kod,j,b){
       <textarea class="ctl" name="catatan" style="margin-top:8px" placeholder="Terangkan isu dan peringkat mana ia berlaku, cth. waran belum kelihatan dalam iGFMAS, menunggu invois kontraktor">${esc(L.catatan||'')}</textarea></div>
     <div class="fgroup"><span class="label">Pegawai yang mengemaskini</span>
       <div class="inl" style="margin-top:0"><div><label>Nama</label><input class="ctl" name="nama" required value="${esc(store.get('igf_nama','')||'')}" autocomplete="name"></div><div><label>No. telefon</label><input class="ctl" name="tel" required value="${esc(store.get('igf_tel','')||'')}" inputmode="tel" autocomplete="tel"></div></div>
-      ${p.needPin?`<div class="inl"><div><label>PIN PTJ (daripada JPN)</label><input class="ctl num" name="pin" type="password" inputmode="numeric" autocomplete="off" required value="${esc((store.get('igf_pin',{})||{})[kod]||'')}"></div><div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2)"><input type="checkbox" name="ingatPin" ${(store.get('igf_pin',{})||{})[kod]?'checked':''}> Ingat PIN pada peranti ini</label></div></div>`:''}</div>
+      ${p.needPin&&!ptjPw(kod)?`<div class="inl"><div><label>Kata laluan PTJ</label><input class="ctl" name="pin" type="password" autocomplete="current-password" required placeholder="${DEMO?'Demo: 123456':''}" value="${esc(pinStore.get(kod))}"></div><div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2)"><input type="checkbox" name="ingatPin" ${pinStore.get(kod)?'checked':''}> Ingat pada peranti ini</label></div></div>
+      ${p.pinSet===false?`<div class="note" style="margin-top:10px">Kata laluan untuk PTJ ini belum ditetapkan. Hubungi JPN untuk mendapatkan kata laluan sementara.</div>`:pinLinks(kod)}`:''}</div>
     <div class="row" style="margin-top:22px;justify-content:flex-end"><span class="muted" style="font-size:12.5px;margin-right:auto">Cap masa direkod oleh pelayan semasa dihantar.</span><button type="submit" class="btn btn-gold" id="fmGo">Hantar kemaskini</button></div>
   </form>`;
   $('#scrim').classList.add('show');$('#sheet').classList.add('show');$('#sheet').scrollTop=0;
@@ -1370,19 +1511,109 @@ function openForm(kod,j,b){
   $('#fB').addEventListener('change',e=>openForm(kod,j,e.target.value));
   fm.addEventListener('submit',async e=>{e.preventDefault();
     if(!fm.nama.value.trim()||!fm.tel.value.trim()){(fm.nama.value.trim()?fm.tel:fm.nama).focus();hud('Lengkapkan nama dan telefon');return}
-    if(p.needPin&&!fm.pin.value.trim()){fm.pin.focus();hud('Masukkan PIN PTJ');return}
+    if(p.needPin&&!ptjPw(kod)&&!fm.pin.value.trim()){fm.pin.focus();hud('Masukkan kata laluan PTJ');return}
     const rec={bulan:$('#fB').value,kod,jenis:j,terima:'',tarikhTerima:'',amaunTerima:0,tanggung:val('tanggung'),amaunTanggung:+fm.amaunTanggung.value||0,belanja:val('belanja'),amaunBelanja:+fm.amaunBelanja.value||0,tarikhBayar:fm.tarikhBayar.value,igfmas:val('igfmas')||'',isu:fm.isu.value,catatan:fm.catatan.value.trim(),nama:fm.nama.value.trim(),tel:fm.tel.value.trim()};
     store.set('igf_nama',rec.nama);store.set('igf_tel',rec.tel);
-    if(p.needPin){rec.pin=fm.pin.value.trim();const pins=store.get('igf_pin',{})||{};if(fm.ingatPin.checked)pins[kod]=rec.pin;else delete pins[kod];store.set('igf_pin',pins)}
+    if(p.needPin){if(ptjPw(kod))rec.pin=ptjPw(kod);else{rec.pin=fm.pin.value.trim();pinStore.set(kod,fm.ingatPin.checked?rec.pin:'')}}
     const bt=$('#fmGo');bt.disabled=true;bt.textContent='Menghantar…';
-    try{const r=await api.submit(rec);indexUpdates();closeForm();const s2=statusOf(kod,j,rec.bulan);hud('Kemaskini direkod',`${fDT(r.ts)} · ${ST_LABEL[s2.st]}`);PT.bulan=rec.bulan;render()}
-    catch(err){bt.disabled=false;bt.textContent='Hantar kemaskini';hud('Gagal dihantar',err.message)}
+    try{const r=await api.submit(rec);indexUpdates();closeForm();const s2=statusOf(kod,j,rec.bulan);hud('Kemaskini direkod',`${fDT(r.ts)} · ${ST_LABEL[s2.st]}`);PT.bulan=rec.bulan;render();if(api._temp)setTimeout(()=>openPinChange(kod,rec.pin,true),900)}
+    catch(err){bt.disabled=false;bt.textContent='Hantar kemaskini';if(/Kata laluan PTJ tidak betul/.test(err.message)&&ptjPw(kod)){ptjLogout(kod,true);hud('Sila log masuk semula','Kata laluan PTJ telah ditukar');return}hud('Gagal dihantar',err.message)}
   });
 }
 function closeForm(){$('#scrim').classList.remove('show');$('#sheet').classList.remove('show')}
 $('#scrim').addEventListener('click',closeForm);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 (()=>{let y0=null;const sh=$('#sheet');sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>0)sh.style.transform=`translate(-50%,${e.touches[0].clientY-y0}px)`},{passive:true});sh.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;sh.style.transform='';y0=null;if(d>120)closeForm()})})();
+
+/* ============ KATA LALUAN PTJ ============ */
+const pinStore={get(k){return (store.get('igf_pin',{})||{})[k]||''},set(k,v){const m=store.get('igf_pin',{})||{};if(v)m[k]=v;else delete m[k];store.set('igf_pin',m)}};
+const sessPw={get(k){try{return (JSON.parse(sessionStorage.getItem('igf_un')||'{}'))[k]||''}catch(e){return (sessPw._m||{})[k]||''}},set(k,v){let m;try{m=JSON.parse(sessionStorage.getItem('igf_un')||'{}')}catch(e){m=sessPw._m||{}}if(v)m[k]=v;else delete m[k];sessPw._m=m;try{sessionStorage.setItem('igf_un',JSON.stringify(m))}catch(e){}}};
+const ptjPw=k=>sessPw.get(k)||pinStore.get(k);
+function ptjLogout(kod,quiet){sessPw.set(kod,'');pinStore.set(kod,'');closeForm();render(true);if(!quiet)hud('Log keluar',ptjBy[kod]?.nama||'')}
+function viewPtjLock(p){
+  const none=p.pinSet===false;
+  return `${demoBanner()}<a href="#utama" class="btn btn-glass btn-sm" style="margin-bottom:14px">← Cari PTJ lain</a>
+  <section class="glass card lockcard" id="ptjLock"><span class="tab-tl"></span>
+    <div class="lockicon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/></svg></div>
+    <div class="eyebrow">Log masuk PTJ</div><h1 class="t2" style="margin-top:6px">${esc(p.nama)}</h1>
+    <div class="row" style="justify-content:center;margin-top:10px"><span class="pill p-goldchip num">Kod PTJ ${p.kod}</span></div>
+    ${none?`<p class="muted" style="font-size:14px;margin:16px 0 4px">Kata laluan untuk PTJ ini belum ditetapkan. Hubungi JPN untuk mendapatkan kata laluan sementara.</p>`:`
+    <p class="muted" style="font-size:14px;margin:12px 0 16px">Masukkan kata laluan PTJ untuk melihat dan mengemaskini status peruntukan.</p>
+    <form id="plf" autocomplete="on"><input type="text" name="username" value="${p.kod}" autocomplete="username" hidden>
+      <input class="ctl" type="password" id="plk" autocomplete="current-password" placeholder="${DEMO?'Demo: 123456':'Kata laluan PTJ'}" aria-label="Kata laluan PTJ" style="text-align:center;font-size:16px;padding:12px">
+      <label class="chk" style="justify-content:center"><input type="checkbox" id="plRem"> Ingat pada peranti ini (jangan tanda di komputer kongsi)</label>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn btn-gold" id="plGo">Log masuk</button></div>
+      <div id="plMsg" style="font-size:13.5px;margin-top:10px;min-height:20px"></div>
+      <button type="button" class="linkbtn" onclick="openPinForgot('${p.kod}')">Lupa kata laluan?</button>
+    </form>`}
+  </section>`;
+}
+function bindPtjLock(kod){
+  const f=$('#plf');if(!f)return;setTimeout(()=>$('#plk')?.focus(),200);
+  f.addEventListener('submit',async e=>{e.preventDefault();const pw=$('#plk').value.trim();if(!pw){$('#plMsg').innerHTML=errHTML('Masukkan kata laluan PTJ.');return}
+    const bt=$('#plGo');bt.disabled=true;bt.textContent='Menyemak…';
+    try{const j=await api.pinCheck(kod,pw);sessPw.set(kod,pw);if($('#plRem').checked)pinStore.set(kod,pw);render(true);hud('Log masuk berjaya',ptjBy[kod].nama);if(j&&j.temp)setTimeout(()=>openPinChange(kod,pw,true),700)}
+    catch(x){bt.disabled=false;bt.textContent='Log masuk';$('#plMsg').innerHTML=errHTML(x.message);$('#plk').select()}});
+}
+function pinLinks(kod){return `<span class="pinlinks"><button type="button" class="linkbtn" onclick="openPinChange('${kod}')">Tukar kata laluan</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" onclick="openPinForgot('${kod}')">Lupa kata laluan?</button></span>`}
+function openSheet(html){$('#sheet').innerHTML='<div class="grabber"></div>'+html;$('#scrim').classList.add('show');$('#sheet').classList.add('show');$('#sheet').scrollTop=0}
+const sheetHead=(eb,t,sub)=>`<div class="row between" style="align-items:flex-start"><div><div class="eyebrow">${eb}</div><h2 class="t2" id="sheetTitle" style="margin-top:4px">${t}</h2>${sub?`<div class="muted" style="font-size:13.5px;margin-top:4px">${sub}</div>`:''}</div><button type="button" class="btn btn-glass btn-sm" onclick="closeForm()">Tutup</button></div>`;
+const errHTML=m=>`<span style="color:var(--crit-fg)">${esc(m)}</span>`;
+function openPinChange(kod,lama,temp){
+  const p=ptjBy[kod];if(!p)return;
+  openSheet(`<form id="pcf" novalidate>${sheetHead('Kata laluan PTJ','Tukar kata laluan',`${esc(p.nama)} · <span class="num">${p.kod}</span>`)}
+    ${temp?`<div class="note" style="margin-top:14px">Anda menggunakan kata laluan sementara daripada JPN. Sila tukar kepada kata laluan anda sendiri sekarang.</div>`:''}
+    <div class="fgroup"><label class="label" for="pcOld">Kata laluan semasa</label><input class="ctl" id="pcOld" name="lama" type="password" autocomplete="current-password" value="${esc(lama||'')}" placeholder="${DEMO?'Demo: 123456':''}"></div>
+    <div class="fgroup"><label class="label" for="pcNew">Kata laluan baharu</label><input class="ctl" id="pcNew" name="baru" type="password" autocomplete="new-password" maxlength="30"><div class="muted" style="font-size:12.5px;margin-top:6px">6 hingga 30 aksara. Jangan guna kod PTJ atau nombor telefon.</div></div>
+    <div class="fgroup"><label class="label" for="pcNew2">Sahkan kata laluan baharu</label><input class="ctl" id="pcNew2" name="baru2" type="password" autocomplete="new-password" maxlength="30"></div>
+    <label class="chk"><input type="checkbox" id="pcShow"> Tunjuk kata laluan</label>
+    <div id="pcMsg" style="font-size:13.5px;min-height:20px;margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn btn-glass" onclick="openPinForgot('${kod}')">Lupa kata laluan?</button><button class="btn btn-gold" id="pcGo">Simpan kata laluan</button></div></form>`);
+  const f=$('#pcf'),msg=$('#pcMsg'),pw=[f.lama,f.baru,f.baru2];
+  $('#pcShow').onchange=e=>pw.forEach(i=>i.type=e.target.checked?'text':'password');
+  setTimeout(()=>(lama?f.baru:f.lama).focus(),350);
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const a=f.lama.value.trim(),b=f.baru.value.trim();
+    const er=!a?'Masukkan kata laluan semasa.':b.length<6?'Kata laluan baharu mesti sekurang-kurangnya 6 aksara.':b!==f.baru2.value.trim()?'Pengesahan kata laluan tidak sepadan.':b===a?'Kata laluan baharu mesti berbeza daripada yang semasa.':'';
+    if(er){msg.innerHTML=errHTML(er);return}
+    const bt=$('#pcGo');bt.disabled=true;bt.textContent='Menyimpan…';
+    try{await api.pinChange(kod,a,b);if(pinStore.get(kod))pinStore.set(kod,b);if(sessPw.get(kod))sessPw.set(kod,b);closeForm();render();hud('Kata laluan ditukar',p.nama)}
+    catch(x){bt.disabled=false;bt.textContent='Simpan kata laluan';msg.innerHTML=errHTML(x.message)}
+  });
+}
+function openPinForgot(kod){
+  const p=ptjBy[kod];if(!p)return;
+  openSheet(`<form id="pff" novalidate>${sheetHead('Kata laluan PTJ','Lupa kata laluan',`${esc(p.nama)} · <span class="num">${p.kod}</span>`)}
+    <div class="note" style="margin-top:14px">Hantar permintaan kepada JPN. Pegawai JPN akan menetapkan semula kata laluan dan memberikan kata laluan sementara kepada anda melalui nombor telefon di bawah.</div>
+    <div class="inl"><div><label for="pfN">Nama pegawai</label><input class="ctl" id="pfN" name="nama" autocomplete="name" value="${esc(store.get('igf_nama','')||'')}"></div><div><label for="pfT">No. telefon</label><input class="ctl" id="pfT" name="tel" inputmode="tel" autocomplete="tel" value="${esc(store.get('igf_tel','')||'')}"></div></div>
+    <div id="pfMsg" style="font-size:13.5px;min-height:20px;margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn btn-glass" onclick="closeForm()">Batal</button><button class="btn btn-gold" id="pfGo">Hantar permintaan</button></div></form>`);
+  const f=$('#pff');
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const n=f.nama.value.trim(),t=f.tel.value.trim();
+    if(!n||!t){$('#pfMsg').innerHTML=errHTML('Lengkapkan nama dan nombor telefon.');return}
+    const bt=$('#pfGo');bt.disabled=true;bt.textContent='Menghantar…';
+    try{await api.pinForgot(kod,n,t);store.set('igf_nama',n);store.set('igf_tel',t);
+      openSheet(`${sheetHead('Kata laluan PTJ','Permintaan dihantar')}<p style="margin-top:14px">JPN telah menerima permintaan untuk <b>${esc(p.nama)}</b>. Pegawai JPN akan menghubungi <b class="num">${esc(t)}</b> dengan kata laluan sementara.</p><p class="muted" style="font-size:13.5px">Selepas menerimanya, gunakan kata laluan sementara itu untuk kemaskini. Anda akan diminta menukarnya kepada kata laluan sendiri.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold" onclick="closeForm()">Selesai</button></div>`)}
+    catch(x){bt.disabled=false;bt.textContent='Hantar permintaan';$('#pfMsg').innerHTML=errHTML(x.message)}
+  });
+}
+function adminPinReset(kod,after){
+  const p=ptjBy[kod];if(!p){hud('PTJ tidak sah','Pilih daripada senarai');return}
+  openSheet(`${sheetHead('Kata laluan PTJ','Set semula kata laluan?',`${esc(p.nama)} · <span class="num">${p.kod}</span>`)}
+    <p style="margin-top:14px">Kata laluan semasa PTJ ini tidak boleh digunakan lagi. Satu kata laluan sementara 6 digit akan dijana untuk anda berikan kepada pegawai PTJ.</p>
+    <div id="arMsg" style="font-size:13.5px;min-height:20px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn btn-glass" onclick="closeForm()">Batal</button><button class="btn btn-gold" id="arGo">Set semula</button></div>`);
+  $('#arGo').onclick=async()=>{const bt=$('#arGo');bt.disabled=true;bt.textContent='Menjana…';
+    try{const j=await api.pinReset(kod,adminKey.get());
+      const msg=`SiPANTAU: Kata laluan sementara untuk ${p.nama} (${p.kod}) ialah ${j.pin}. Gunakan kata laluan ini semasa kemaskini, kemudian tukar kepada kata laluan sendiri.`;
+      openSheet(`${sheetHead('Kata laluan PTJ','Kata laluan sementara',`${esc(p.nama)} · <span class="num">${p.kod}</span>`)}
+        <div class="tempbox"><div class="label">Berikan kepada pegawai PTJ</div><div class="big num">${esc(j.pin)}</div></div>
+        <p class="muted" style="font-size:13.5px;margin-top:12px">Kata laluan ini dipaparkan sekali sahaja di sini. Ia juga ada dalam lajur Kata Laluan tab PTJ sehingga PTJ menukarnya. Hantar secara peribadi, bukan dalam kumpulan WhatsApp.</p>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-glass" id="arCp">Salin mesej</button><button class="btn btn-gold" onclick="closeForm()">Selesai</button></div>`);
+      $('#arCp').onclick=()=>copyText(msg);after&&after()}
+    catch(x){if(/Kunci admin/.test(x.message)){adminKey.set('');closeForm();render(true)}bt.disabled=false;bt.textContent='Set semula';$('#arMsg').innerHTML=errHTML(x.message)}};
+}
 
 /* ============ ADMIN ============ */
 const adminKey={get(){try{return sessionStorage.getItem('igf_ak')||''}catch(e){return adminKey._m||''}},set(k){adminKey._m=k;try{k?sessionStorage.setItem('igf_ak',k):sessionStorage.removeItem('igf_ak')}catch(e){}document.documentElement.classList.toggle('admin-on',!!k)}};
@@ -1414,7 +1645,7 @@ function viewAdmin(){
       <h3 class="hl">Tambah satu penyaluran</h3>
       <form id="fs1" style="margin-top:10px">
         <div class="fgroup" style="margin-top:6px"><span class="label">PTJ</span><input class="ctl" list="ptjlist" name="ptj" placeholder="Taip kod PTJ atau nama" required><datalist id="ptjlist">${PTJ.map(p=>`<option value="${p.kod} · ${esc(p.nama)}">`).join('')}</datalist></div>
-        <div class="inl"><div><label>Jenis</label><select class="ctl" name="jenis" style="width:100%"><option>KBK</option><option>PKK</option></select></div><div><label>Bulan</label>${monthSelect('sB',curYM())}</div></div>
+        <div class="inl"><div><label>Jenis</label><select class="ctl" name="jenis" style="width:100%"><option value="KBK">KBK</option><option value="PKK">PKK</option><option value="HM">Harta Modal</option></select></div><div><label>Bulan</label>${monthSelect('sB',curYM())}</div></div>
         <div class="inl"><div><label>Tarikh salur</label><input class="ctl" type="date" name="tarikh" value="${toISOday(now())}" required></div><div><label>Amaun (RM)</label><input class="ctl num" type="number" step="0.01" min="0" name="amaun" required></div></div>
         <div class="inl"><div><label>No. rujukan / waran</label><input class="ctl" name="rujukan"></div><div></div></div>
         <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-gold">Simpan penyaluran</button></div>
@@ -1422,7 +1653,7 @@ function viewAdmin(){
     </div>
     <div class="glass card">
       <h3 class="hl">Tampal pukal dari Excel</h3>
-      <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Satu baris setiap penyaluran, dipisahkan tab (salin terus dari Excel): <b>Kod PTJ · Jenis · Bulan (YYYY-MM) · Tarikh salur (YYYY-MM-DD) · Amaun · Rujukan</b></p>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Satu baris setiap penyaluran, dipisahkan tab (salin terus dari Excel): <b>Kod PTJ · Jenis (KBK, PKK atau HM) · Bulan (YYYY-MM) · Tarikh salur (YYYY-MM-DD) · Amaun · Rujukan</b></p>
       <textarea class="ctl num" id="bulk" style="min-height:150px" placeholder="41602001	KBK	2027-04	2027-04-12	653882.28	JPNS/KBK/04/112"></textarea>
       <div id="bulkPrev" class="muted" style="font-size:13px;margin-top:8px"></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-glass" id="bulkGo">Semak &amp; simpan</button></div>
@@ -1431,6 +1662,12 @@ function viewAdmin(){
   <section class="glass card" style="margin-top:var(--space-3)">
     <div class="row between"><div><h3 class="hl">Pengumuman</h3><div class="muted" style="font-size:13px;margin-top:2px">${activePen().length} aktif · ${adminPen().filter(p=>penState(p)==='jadual').length} dijadualkan. Anda juga boleh menambah dan mengedit terus di halaman utama semasa paparan admin dibuka.</div></div><button type="button" class="btn btn-gold pen-add">+ Tambah pengumuman</button></div>
     <div class="penlist" style="margin-top:14px">${adminPen().map(p=>penHTML(p,true)).join('')||'<div class="empty">Tiada pengumuman aktif atau dijadualkan.</div>'}</div>
+  </section>
+  <section class="glass card" style="margin-top:var(--space-3)">
+    <div class="row between"><div><h3 class="hl">Kata laluan PTJ</h3><div class="muted" id="pinStat" style="font-size:13px;margin-top:2px">Memuatkan…</div></div><button class="btn btn-glass btn-sm hidden" id="pinBulk">Jana untuk PTJ tanpa kata laluan</button></div>
+    <div class="label" style="margin-top:18px;margin-bottom:4px">Permintaan set semula</div>
+    <div id="pinReq"><div class="muted" style="font-size:13.5px">Memuatkan…</div></div>
+    <form id="pinRf" class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap" autocomplete="off"><input class="ctl" list="ptjlist" name="ptj" placeholder="Set semula untuk PTJ lain: taip kod atau nama" aria-label="PTJ untuk set semula kata laluan" style="flex:1;min-width:220px"><button class="btn btn-gold">Set semula</button></form>
   </section>
   <section class="glass card" style="margin-top:var(--space-3)">
     <h3 class="hl">Tetapan sistem</h3>
@@ -1449,11 +1686,25 @@ function bindAdmin(){
   f.addEventListener('submit',async e=>{e.preventDefault();const kod=f.ptj.value.split(' ')[0].trim();if(!ptjBy[kod]){hud('PTJ tidak sah','Pilih daripada senarai');return}
     if(!(+f.amaun.value>0)){hud('Masukkan amaun');return}
     try{await api.addSalur([{kod,jenis:f.jenis.value,bulan:$('#sB').value,tarikh:f.tarikh.value,amaun:+f.amaun.value,rujukan:f.rujukan.value,catatan:''}],adminKey.get());hud('Penyaluran disimpan',ptjBy[kod].nama);f.reset()}catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});
-  const parse=()=>{const rows=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const c=l.split(/\t|,/).map(x=>x.trim());const r={kod:c[0],jenis:(c[1]||'').toUpperCase(),bulan:c[2],tarikh:c[3],amaun:+String(c[4]||'').replace(/[^0-9.]/g,''),rujukan:c[5]||'',catatan:''};const err=[];if(!ptjBy[r.kod])err.push('kod PTJ');if(!['KBK','PKK'].includes(r.jenis))err.push('jenis');if(!/^\d{4}-\d{2}$/.test(r.bulan||''))err.push('bulan');if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh||''))err.push('tarikh');if(!(r.amaun>0))err.push('amaun');return {r,err,i:i+1}});return rows};
+  const parse=()=>{const rows=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const c=l.split(/\t|,/).map(x=>x.trim());const r={kod:c[0],jenis:jNorm(c[1]),bulan:c[2],tarikh:c[3],amaun:+String(c[4]||'').replace(/[^0-9.]/g,''),rujukan:c[5]||'',catatan:''};const err=[];if(!ptjBy[r.kod])err.push('kod PTJ');if(!JT.includes(r.jenis))err.push('jenis');if(!/^\d{4}-\d{2}$/.test(r.bulan||''))err.push('bulan');if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh||''))err.push('tarikh');if(!(r.amaun>0))err.push('amaun');return {r,err,i:i+1}});return rows};
   $('#bulk').addEventListener('input',()=>{const rs=parse();const bad=rs.filter(x=>x.err.length);$('#bulkPrev').innerHTML=rs.length?`${rs.length-bad.length} baris sah${bad.length?` · <span style="color:var(--crit-fg)">${bad.length} ralat: ${bad.slice(0,5).map(b=>'baris '+b.i+' ('+b.err.join(', ')+')').join('; ')}</span>`:''}`:''});
   $('#logout').addEventListener('click',()=>{adminKey.set('');hud('Paparan admin dikunci');go('#utama')});
   $('#bulkGo').addEventListener('click',async()=>{const rs=parse();if(!rs.length)return;if(rs.some(x=>x.err.length)){hud('Betulkan ralat dahulu');return}try{await api.addSalur(rs.map(x=>x.r),adminKey.get());hud(rs.length+' penyaluran disimpan');$('#bulk').value='';$('#bulkPrev').textContent=''}catch(err){if(/Kunci admin/.test(err.message)){adminKey.set('');render(true)}hud('Gagal',err.message)}});
   $('#resetDemo')?.addEventListener('click',()=>{api.reset();indexUpdates();hud('Data contoh dijana semula')});
+  const loadPin=async()=>{try{const j=await api.pinAdmin(adminKey.get());if(!$('#pinStat'))return;
+      $('#pinStat').textContent=`${j.ditukar} sudah tukar kata laluan sendiri · ${j.sementara} masih guna kata laluan sementara · ${j.tiada} belum ada kata laluan`;
+      $('#pinBulk').classList.toggle('hidden',!j.tiada);
+      $('#pinReq').innerHTML=j.req.length?j.req.map(r=>`<div class="pinreq-i"><div style="min-width:0"><b>${esc(ptjBy[r.kod]?.nama||r.kod)}</b> <span class="muted num" style="font-size:12.5px">${esc(r.kod)}</span><div class="muted" style="font-size:12.5px;margin-top:2px">${esc(r.nama)} · <a href="tel:${esc(r.tel)}">${esc(r.tel)}</a> · ${fDT(r.ts)}</div></div><button class="btn btn-gold btn-sm" data-rst="${esc(r.kod)}">Set semula</button></div>`).join(''):'<div class="muted" style="font-size:13.5px">Tiada permintaan baharu.</div>';
+      $$('#pinReq [data-rst]').forEach(b=>b.onclick=()=>adminPinReset(b.dataset.rst,loadPin));
+    }catch(e){if(/Kunci admin/.test(e.message)){adminKey.set('');render(true);return}if($('#pinStat')){$('#pinStat').textContent='Tidak dapat dimuatkan: '+e.message;$('#pinReq').innerHTML=''}}};
+  loadPin();
+  $('#pinRf').addEventListener('submit',e=>{e.preventDefault();const kod=e.target.ptj.value.split(' ')[0].trim();adminPinReset(kod,()=>{e.target.reset();loadPin()})});
+  $('#pinBulk').addEventListener('click',()=>{
+    openSheet(`${sheetHead('Kata laluan PTJ','Jana kata laluan sementara')}<p style="margin-top:14px">Kata laluan sementara 6 digit akan dijana untuk setiap PTJ yang belum ada kata laluan, dan dimuat turun sebagai fail CSV untuk diedarkan. Kata laluan sedia ada tidak diubah.</p><div id="bkMsg" style="font-size:13.5px;min-height:20px"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn btn-glass" onclick="closeForm()">Batal</button><button class="btn btn-gold" id="bkGo">Jana &amp; muat turun</button></div>`);
+    $('#bkGo').onclick=async()=>{const bt=$('#bkGo');bt.disabled=true;bt.textContent='Menjana…';
+      try{const j=await api.pinBulk(adminKey.get());if(j.list.length)downloadCSV(`Kata_laluan_sementara_PTJ_${toISOday(now())}.csv`,[['Kod PTJ','Nama PTJ','PPD','Kata laluan sementara']].concat(j.list.map(x=>[x.kod,x.nama,x.ppd,x.pin])));closeForm();hud(j.list.length+' kata laluan dijana','Fail CSV dimuat turun');loadPin()}
+      catch(x){bt.disabled=false;bt.textContent='Jana & muat turun';$('#bkMsg').innerHTML=errHTML(x.message)}};
+  });
 }
 
 /* ============ ROUTER ============ */
@@ -1465,10 +1716,10 @@ function render(top){
   else if(r==='prestasi')html=viewPrestasi();
   else if(r==='penyaluran')html=viewPenyaluran();
   else if(r==='admin')html=viewAdmin();
-  else if(r==='ptj'){html=viewPTJ(parts[1],qb);route='utama'}
+  else if(r==='ptj'){html=viewPTJ(parts[1],qb,parts[4]);route='utama'}
   else {html=viewUtama();route='utama'}
   $('#app').innerHTML=html+`<footer class="ft">
-    <div><div class="fb"><span class="wm-si">Si</span>PANTAU</div><div class="muted">Sistem Pemantauan Peruntukan KBK &amp; PKK<br>Jabatan Pendidikan Negeri Sarawak<br>Sektor Infrastruktur dan Perolehan</div></div>
+    <div><div class="fb"><span class="wm-si">Si</span>PANTAU</div><div class="muted">Sistem Pemantauan Peruntukan KBK, PKK &amp; Harta Modal<br>Jabatan Pendidikan Negeri Sarawak<br>Sektor Infrastruktur dan Perolehan</div></div>
     <div><h4>Halaman</h4><a href="#utama">Utama</a><a href="#analitik">Analitik</a><a href="#prestasi">Prestasi</a><a href="#penyaluran">Penyaluran</a></div>
     <div><h4>Tarikh akhir</h4><div class="muted">${CONFIG.HARI_AKHIR} haribulan setiap bulan, bermula Januari ${CONFIG.TAHUN}</div></div>
     <div><h4>Data</h4><div class="muted">${LOADED_AT?`<span class="num">Dimuatkan ${fDT(LOADED_AT)}</span><br><a href="javascript:void 0" id="reload" style="display:inline;color:var(--gold-light)">Muat semula</a>`:'Belum dimuatkan'}</div></div>
@@ -1484,8 +1735,8 @@ function render(top){
     $('#anB').onchange=e=>{AN.bulan=e.target.value;render()};$('#anP').onchange=e=>{AN.ppd=e.target.value;render()};
     bindSeg('anJ',v=>{AN.jenis=v;render()});bindSeg('anV',v=>{AN.view=v;$('#trend').innerHTML=v==='chart'?trendChart():trendTable();$$('#trend .trendline').forEach(p=>{try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});bindTrend()});bindTrend();
     const off=monthSummary(AN.bulan,AN.jenis,AN.ppd).rows.filter(x=>x.s.st==='lewat'||x.s.st==='tiada');
-    $('#cpWA').onclick=()=>{const t=`*PERINGATAN: KEMASKINI STATUS PERUNTUKAN ${AN.jenis==='SEMUA'?'KBK & PKK':AN.jenis}*\nBulan: ${ymLabel(AN.bulan)}\nTarikh akhir: ${CONFIG.HARI_AKHIR} ${BLN[+AN.bulan.slice(5)-1]}\n\nPTJ berikut belum/lewat mengemaskini status tanggungan dan perbelanjaan peruntukan:\n${off.filter(x=>x.s.st==='tiada').map((x,i)=>`${i+1}. ${x.p.nama} (${x.j})`).join('\n')||'Tiada'}\n\nMohon kemaskini dengan segera di laman SiPANTAU. Terima kasih.`;copyText(t)};
-    $('#csvOff').onclick=()=>downloadCSV(`PTJ_lewat_${AN.bulan}.csv`,[['Kod PTJ','Nama PTJ','PPD','Jenis','Status','Hari','Kemaskini pertama']].concat(off.map(x=>[x.p.kod,x.p.nama,x.p.ppd,x.j,ST_LABEL[x.s.st],x.s.late,x.s.first?fDT(x.s.first.ts):''])));
+    $('#cpWA').onclick=()=>{const t=`*PERINGATAN: KEMASKINI STATUS PERUNTUKAN ${AN.jenis==='SEMUA'?'KBK, PKK & HARTA MODAL':JNAMA[AN.jenis].toUpperCase()}*\nBulan: ${ymLabel(AN.bulan)}\nTarikh akhir: ${CONFIG.HARI_AKHIR} ${BLN[+AN.bulan.slice(5)-1]}\n\nPTJ berikut belum/lewat mengemaskini status tanggungan dan perbelanjaan peruntukan:\n${off.filter(x=>x.s.st==='tiada').map((x,i)=>`${i+1}. ${x.p.nama} (${x.j})`).join('\n')||'Tiada'}\n\nMohon kemaskini dengan segera di laman SiPANTAU. Terima kasih.`;copyText(t)};
+    $('#csvOff').onclick=()=>downloadCSV(`PTJ_lewat_${AN.bulan}.csv`,[['Kod PTJ','Nama PTJ','PPD','Jenis','Status','Hari','Kemaskini pertama']].concat(off.map(x=>[x.p.kod,x.p.nama,x.p.ppd,JNAMA[x.j],ST_LABEL[x.s.st],x.s.late,x.s.first?fDT(x.s.first.ts):''])));
   }
   if(r==='prestasi'){
     const q2=$('#prQ');q2.oninput=e=>{PR.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#prQ');n.focus();n.setSelectionRange(pos,pos)};
@@ -1495,7 +1746,16 @@ function render(top){
   }
   if(r==='penyaluran'){$('#pyB').onchange=e=>{PY.bulan=e.target.value;render()};bindSeg('pyJ',v=>{PY.jenis=v;render()});
     $('#csvSal').onclick=()=>downloadCSV(`Penyaluran_${PY.bulan}.csv`,[['Tarikh salur','Kod PTJ','Nama PTJ','Jenis','Amaun','Rujukan']].concat(DB.salur.filter(s=>s.bulan===PY.bulan).map(s=>[s.tarikh,s.kod,ptjBy[s.kod]?.nama,s.jenis,s.amaun,s.rujukan])))}
-  if(r==='ptj'){$$('#mstrip .mchip').forEach(c=>c.onclick=()=>{if(c.classList.contains('fut'))return;PT.bulan=c.dataset.b;history.replaceState(null,'','#ptj-'+parts[1]+'?b='+c.dataset.b);render()})}
+  if(r==='ptj')bindPtjLock(parts[1]);
+  if(r==='ptj'){const kod=parts[1],jt=parts[4]&&JT.includes(parts[4])?parts[4]:'';
+    const toB=m=>{PT.bulan=m;history.replaceState(null,'','#ptj-'+kod+'-'+m+(jt?'-'+jt:''));render()};
+    $$('#mstrip .mchip').forEach(c=>c.onclick=()=>{if(c.classList.contains('fut'))return;toB(c.dataset.b)});
+    $$('.mnav [data-gob]').forEach(bt=>bt.onclick=()=>toB(bt.dataset.gob));
+    $('#ptB')?.addEventListener('change',e=>toB(e.target.value));
+    $$('.jtile').forEach(t=>{const open=()=>go('#ptj-'+kod+'-'+PT.bulan+'-'+t.dataset.j);
+      t.addEventListener('click',e=>{const f=e.target.closest('[data-form]');if(f){openForm(kod,f.dataset.form,PT.bulan);return}open()});
+      t.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();open()}})});
+  }
   if(r==='admin'){if(adminKey.get())bindAdmin();else bindLock()}
   if(top) window.scrollTo(0,0);
 }
